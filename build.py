@@ -84,6 +84,24 @@ FOOTER = between(INDEX, '<footer class="footer">', "</footer>")
 FAB = between(INDEX, '<a href="https://wa.me/989304990600" target="_blank" rel="noopener" class="fab"', "</a>")
 
 
+def asset_version():
+    import hashlib
+    h = hashlib.sha1()
+    for f in ("styles.css", "assets/theme-v2.css", "main.js", "assets/fonts/fonts.css"):
+        h.update((ROOT / f).read_bytes())
+    return h.hexdigest()[:8]
+
+
+VER = asset_version()
+
+
+def stamp(html_text):
+    """Append ?v=<hash> to our CSS/JS links so browsers never serve a stale copy."""
+    html_text = re.sub(r'(href|src)="(/?)(styles\.css|main\.js|assets/theme-v2\.css|assets/fonts/fonts\.css)(\?v=[0-9a-f]+)?"',
+                       lambda m: f'{m.group(1)}="{m.group(2)}{m.group(3)}?v={VER}"', html_text)
+    return html_text
+
+
 def localize_anchors(block):
     """Turn in-page anchors (#services) into links back to the home page (/#services)."""
     block = block.replace('src="assets/', 'src="/assets/')
@@ -103,7 +121,7 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
     url = SITE + path
     ld = f'\n  <script type="application/ld+json">{jsonld}</script>' if jsonld else ""
     pre = f' data-preselect="{esc(preselect)}"' if preselect else ""
-    return f"""<!doctype html>
+    return stamp(f"""<!doctype html>
 <html lang="fa" dir="rtl" class="v2">
 <head>
   <meta charset="utf-8" />
@@ -144,7 +162,7 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
 <script src="/main.js"></script>
 </body>
 </html>
-"""
+""")
 
 
 def crumbs(items):
@@ -565,6 +583,7 @@ def refresh_home():
   </section>
   {end}"""
     INDEX = INDEX[:INDEX.index(start)] + block + INDEX[INDEX.index(end) + len(end):]
+    INDEX = stamp(INDEX)
     (ROOT / "index.html").write_text(INDEX, encoding="utf-8")
 
 
