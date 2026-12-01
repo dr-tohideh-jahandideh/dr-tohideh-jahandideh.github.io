@@ -29,7 +29,7 @@ The clinic offers gel injection, lip gel (natural and Russian styles), fillers, 
 
 ## The site
 
-A handcrafted static site, in Persian and right-to-left, with no build step and no framework.
+A handcrafted static site, in Persian and right-to-left, with no framework: plain HTML, CSS and JS, plus a tiny dependency-free Python script that generates the services and blog pages.
 
 - **Art direction:** plum, cream, gold and cocoa colors taken from the clinic's logo. Hand-drawn line-art lilies draw themselves as you scroll. The type pairs Vazirmatn with Cormorant Garamond.
 - **Opening curtain:** a plum curtain lifts away from the logo, then the headline rises in line by line.
