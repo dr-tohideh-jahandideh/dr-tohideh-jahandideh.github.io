@@ -598,6 +598,31 @@ def build_sitemap():
         encoding="utf-8")
 
 
+def build_llms():
+    """llms.txt — a plain-language summary for AI assistants (ChatGPT, Claude, Perplexity …)."""
+    lines = [
+        "# کلینیک زیبایی دکتر توحیده جهاندیده (Dr. Tohideh Jahandideh Skin & Beauty Clinic)",
+        "",
+        "> کلینیک زیبایی، پوست و مو به مدیریت دکتر توحیده جهاندیده، متخصص زیبایی، پوست و مو، در بلوار اندرزگوی تهران. "
+        "Aesthetic medicine clinic in Tehran (Andarzgoo Blvd) led by Dr. Tohideh Jahandideh: lip filler (incl. Russian lips), "
+        "dermal fillers, Botox, mesotherapy, mesogel, smile-line correction, facial contouring and thread lifts, using original materials (Perfectha, Revofil).",
+        "",
+        "## اطلاعات تماس (Contact)",
+        "- آدرس: تهران، بلوار اندرزگو، کوچه حبیب‌الله چیذری، پلاک ۱۶",
+        "- تلفن و واتساپ: 0930 499 0600 (+98 930 499 0600)",
+        "- ساعت کاری: ۱۰ صبح تا ۷ عصر",
+        "- اینستاگرام: https://www.instagram.com/dr.tohideh.jahandideh/",
+        f"- وب‌سایت: {SITE}/",
+        "",
+        "## خدمات (Services)",
+    ]
+    lines += [f"- [{s['title']}]({SITE}/services/{s['slug']}/): {s['short']}" for s in services]
+    lines += ["", "## مقالات (Articles)"]
+    lines += [f"- [{p['title']}]({SITE}/blog/{p['slug']}/): {p['excerpt']}" for p in posts]
+    lines += ["", "## Optional", f"- [سؤالات متداول]({SITE}/#faq)", f"- [رزرو نوبت]({SITE}/#contact)", ""]
+    (ROOT / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
+
+
 if __name__ == "__main__":
     refresh_home()
     build_services_index()
@@ -607,4 +632,5 @@ if __name__ == "__main__":
     for i, p in enumerate(posts):
         build_post(p, i)
     build_sitemap()
+    build_llms()
     print(f"built: services index + {len(services)} services, blog index + {len(posts)} posts, sitemap")
