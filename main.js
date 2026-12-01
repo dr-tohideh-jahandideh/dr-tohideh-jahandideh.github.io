@@ -1,0 +1,158 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Intro: curtain lifts, then the hero title rises
+  const loader = $('#loader');
+  const lift = () => {
+    loader.classList.add('is-done');
+    setTimeout(() => document.body.classList.add('is-loaded'), 450);
+    setTimeout(() => loader.classList.add('is-gone'), 1400);
+  };
+  if (reduced) { loader.classList.add('is-gone'); document.body.classList.add('is-loaded'); }
+  else if (document.readyState === 'complete') setTimeout(lift, 900);
+  else addEventListener('load', () => setTimeout(lift, 700));
+  setTimeout(() => !loader.classList.contains('is-done') && lift(), 3500); // never hold the page hostage
+
+  // Cursor halo
+  const cur = $('#cursor');
+  if (!reduced && matchMedia('(pointer:fine)').matches) {
+    let x = 0, y = 0, cx = 0, cy = 0;
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; cur.classList.add('is-on'); cur.classList.toggle('is-link', !!e.target.closest('a,button,summary,.ba__stage')); }, { passive: true });
+    document.addEventListener('pointerleave', () => cur.classList.remove('is-on'));
+    (function loop() { cx += (x - cx) * .18; cy += (y - cy) * .18; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); })();
+  }
+  $('#year').textContent = fa(new Date().getFullYear());
+
+  // Sticky nav shadow + floating WhatsApp
+  const nav = $('#nav'), fab = $('.fab');
+  const onScroll = () => {
+    const y = scrollY;
+    nav.classList.toggle('is-scrolled', y > 10);
+    fab.classList.toggle('is-on', y > 600);
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Mobile menu
+  const burger = $('#burger'), links = $('#navLinks');
+  burger.addEventListener('click', () => {
+    const open = burger.getAttribute('aria-expanded') !== 'true';
+    burger.setAttribute('aria-expanded', open);
+    links.classList.toggle('is-open', open);
+  });
+  $$('a', links).forEach(a => a.addEventListener('click', () => {
+    burger.setAttribute('aria-expanded', 'false'); links.classList.remove('is-open');
+  }));
+
+  // Active link on scroll
+  const sections = $$('a', links).map(a => $(a.getAttribute('href'))).filter(Boolean);
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    $$('a', links).forEach(a => a.classList.toggle('is-active', $(a.getAttribute('href')) === e.target));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => spy.observe(s));
+
+  // Reveal on scroll + line-art drawing
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add(e.target.matches('svg') ? 'is-drawn' : 'is-in');
+    io.unobserve(e.target);
+  }), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+  $$('.reveal').forEach(el => io.observe(el));
+  $$('svg').filter(s => s.querySelector('use[href="#lily"], use[href="#sprig"]')).forEach(s => io.observe(s));
+  $$('.about__media').forEach(el => io.observe(el));
+
+  // Count-up stats
+  const counter = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, to = +el.dataset.count, t0 = performance.now(), dur = reduced ? 0 : 1600;
+    const tick = t => {
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1;
+      el.textContent = fa(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    counter.unobserve(el);
+  }), { threshold: .6 });
+  $$('[data-count]').forEach(el => counter.observe(el));
+
+  // Hero parallax (pointer)
+  const art = $('#heroArt'), card = $('.hero__card');
+  if (art && !reduced && matchMedia('(pointer:fine)').matches) {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      art.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      art.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    });
+    card.addEventListener('pointerleave', () => { art.style.setProperty('--mx', 0); art.style.setProperty('--my', 0); });
+  }
+
+  // Banner parallax (scroll)
+  const bannerBg = $('.banner__bg');
+  if (bannerBg && !reduced) {
+    const para = () => {
+      const r = bannerBg.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      bannerBg.style.setProperty('--py', `${(r.top + r.height / 2 - innerHeight / 2) * -0.12}px`);
+    };
+    addEventListener('scroll', () => requestAnimationFrame(para), { passive: true }); para();
+  }
+
+  // Gallery filmstrip: duplicate items for a seamless loop
+  const film = $('.film__track');
+  if (film) [...film.children].forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; film.appendChild(c); });
+
+  // Before / After slider
+  const stage = $('#baStage'), range = $('#baRange');
+  range.addEventListener('input', () => stage.style.setProperty('--pos', range.value + '%'));
+  const captions = { 'ژل لب': 'فرم‌دهی طبیعی', 'رفع خط خنده': 'چهره‌ای جوان‌تر', 'بوتاکس': 'پیشانی صاف و آرام', 'فیلر زیر چشم': 'نگاهی شاداب' };
+  const setLayer = (el, src, label) => {
+    el.innerHTML = src
+      ? `<img src="${src}" alt="${label}" loading="lazy">`
+      : el.dataset.ph || (el.dataset.ph = el.innerHTML);
+  };
+  $('#baBefore').dataset.ph = $('#baBefore').innerHTML;
+  $('#baAfter').dataset.ph = $('#baAfter').innerHTML;
+  $$('.ba__tabs button').forEach(b => b.addEventListener('click', () => {
+    $$('.ba__tabs button').forEach(x => x.classList.toggle('is-on', x === b));
+    const l = b.dataset.label;
+    setLayer($('#baBefore'), b.dataset.before, `${l} — قبل`);
+    setLayer($('#baAfter'), b.dataset.after, `${l} — بعد`);
+    $('#baCaption').textContent = `${l} — ${captions[l] || ''}`;
+    // little sweep to show it's interactive
+    let v = 20; range.value = v; stage.style.setProperty('--pos', '20%');
+    if (!reduced) {
+      const t0 = performance.now();
+      const sweep = t => { const p = Math.min(1, (t - t0) / 900); v = 20 + 30 * (1 - Math.pow(1 - p, 3)); range.value = v; stage.style.setProperty('--pos', v + '%'); if (p < 1) requestAnimationFrame(sweep); };
+      requestAnimationFrame(sweep);
+    } else { range.value = 50; stage.style.setProperty('--pos', '50%'); }
+  }));
+  // Load first tab's photos if provided
+  $('.ba__tabs button.is-on')?.dataset.before && $('.ba__tabs button.is-on').click();
+
+  // Service "book" links preselect the service in the form
+  $$('[data-service]').forEach(a => a.addEventListener('click', () => { $('#fService').value = a.dataset.service; }));
+
+  // Booking form → WhatsApp
+  const form = $('#bookForm'), note = $('#formNote');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = form.name.value.trim(), phone = form.phone.value.trim();
+    $$('.field', form).forEach(f => f.classList.remove('is-error'));
+    if (!name) form.name.parentElement.classList.add('is-error');
+    if (!/^[0-9۰-۹+\s-]{8,}$/.test(phone)) form.phone.parentElement.classList.add('is-error');
+    if ($('.is-error', form)) { note.textContent = 'لطفاً نام و شمارهٔ تماس معتبر وارد کنید.'; return; }
+    const text = [
+      'سلام، وقت بخیر 🌸',
+      `نام: ${name}`,
+      `شماره تماس: ${phone}`,
+      `خدمت مورد نظر: ${form.service.value}`,
+      form.message.value.trim() && `پیام: ${form.message.value.trim()}`
+    ].filter(Boolean).join('\n');
+    window.open(`https://wa.me/989304990600?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    note.textContent = 'در حال انتقال به واتساپ… ممنون از اعتماد شما 💜';
+    form.reset();
+  });
+})();
