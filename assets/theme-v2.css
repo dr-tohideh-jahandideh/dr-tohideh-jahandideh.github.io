@@ -5,9 +5,9 @@
 @font-face {
   font-family: "Nastaliq";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: url(/assets/fonts/NotoNastaliqUrdu-arabic-400-700.woff2) format("woff2");
+  src: url(/assets/fonts/Gulzar-arabic-400.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
 }
 
@@ -54,10 +54,12 @@ html.v2 .manifesto blockquote em,
 html.v2 .svchero h1 small,
 html.v2 .feature h2 em {
   font-family: "Nastaliq", var(--fa);
-  font-weight: 600;
-  font-size: 1.12em;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.22em;
   line-height: 1;
   padding: 0 .06em;
+  margin-inline: .12em;
   background: none;
   color: var(--plum);
   text-shadow: 0 6px 22px rgba(194, 84, 168, .22);
@@ -68,12 +70,12 @@ html.v2 .hero__title .line > span { transform: translateY(40%); opacity: 0; tran
 html.v2.is-ready .hero__title .line > span, html.v2 .is-loaded .hero__title .line > span { transform: none; opacity: 1; }
 html.v2 .hero__title { line-height: 1.6; }
 html.v2 .svchero h1 small { display: block; margin-top: .15em; font-size: .62em; line-height: 1.5; }
-html.v2 .brand__text b { font-family: "Nastaliq", var(--fa); font-weight: 600; font-size: 1.12rem; line-height: 1.6; color: var(--plum); }
+html.v2 .brand__text b { font-family: "Nastaliq", var(--fa); font-weight: 400; font-synthesis: none; font-size: 1.3rem; line-height: 1.6; color: var(--plum); }
 html.v2 .banner h2,
-html.v2 .pagehero h1 { font-family: "Nastaliq", var(--fa); font-weight: 600; line-height: 1.9; letter-spacing: 0; }
+html.v2 .pagehero h1 { font-family: "Nastaliq", var(--fa); font-weight: 400; font-synthesis: none; line-height: 1.9; letter-spacing: 0; }
 html.v2 .pagehero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); }
 html.v2 .manifesto blockquote p { color: var(--plum-900); }
-html.v2 .footer__brand h3 { font-family: "Nastaliq", var(--fa); font-weight: 600; font-size: 1.6rem; line-height: 1.9; }
+html.v2 .footer__brand h3 { font-family: "Nastaliq", var(--fa); font-weight: 400; font-synthesis: none; font-size: 1.6rem; line-height: 1.9; }
 
 /* 3. Livelier buttons */
 html.v2 .btn--plum { background: var(--grad); background-size: 160% 100%; transition: background-position .8s var(--ease), transform .5s var(--ease), box-shadow .5s var(--ease); }
