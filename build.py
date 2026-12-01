@@ -270,6 +270,16 @@ def build_services_index():
     </div>
   </div>
 </section>
+<section class="section more">
+  <div class="wrap more__card">
+    <div>
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> و بیشتر</span>
+      <h2 class="h2 reveal">سایر <em>خدمات</em> کلینیک</h2>
+      <p class="head__p reveal">برای اطلاعات بیشتر دربارهٔ هر کدام از این خدمات، با ما در واتساپ گفتگو کنید.</p>
+    </div>
+    <ul class="more__list"><li class="reveal" style="--d:0"><svg><use href="#spark"/></svg>تزریق ژل پیشانی و شقیقه</li><li class="reveal" style="--d:1"><svg><use href="#spark"/></svg>زاویه‌سازی فک</li><li class="reveal" style="--d:2"><svg><use href="#spark"/></svg>رفع خط غم (اندوه)</li><li class="reveal" style="--d:3"><svg><use href="#spark"/></svg>جوانسازی دست با مزوژل و مزوتراپی</li><li class="reveal" style="--d:0"><svg><use href="#spark"/></svg>لیفت ابرو با نخ مونو و کاگ</li><li class="reveal" style="--d:1"><svg><use href="#spark"/></svg>مزوتراپی رفع لک</li><li class="reveal" style="--d:2"><svg><use href="#spark"/></svg>مزوتراپی رفع غبغب و چربی موضعی</li><li class="reveal" style="--d:3"><svg><use href="#spark"/></svg>کانتورینگ صورت</li><li class="reveal" style="--d:0"><svg><use href="#spark"/></svg>برداشت خال و زوائد پوستی</li><li class="reveal" style="--d:1"><svg><use href="#spark"/></svg>میکرودرم ابریژن</li><li class="reveal" style="--d:2"><svg><use href="#spark"/></svg>میکرونیدلینگ</li><li class="reveal" style="--d:3"><svg><use href="#spark"/></svg>لیزر موهای زائد</li></ul>
+  </div>
+</section>
 {cta_band()}"""
     out = ROOT / "services/index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
