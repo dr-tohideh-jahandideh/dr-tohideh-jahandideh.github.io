@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""
+Static page builder for the clinic site. No dependencies; run:  python3 build.py
+
+- Pages are generated from content/services/*.html and content/blog/*.html.
+  Each file has a small front-matter block (key: value) between '---' lines, then HTML.
+- The shared header, footer, SVG symbols and booking form are taken from index.html,
+  so there is a single source of truth for them.
+- Also refreshes the "latest articles" block in index.html and writes sitemap.xml.
+"""
+import html
+import math
+import re
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SITE = "https://dr-tohideh-jahandideh.github.io"
+GA_ID = "G-L8PK5F0Y2D"
+FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+                 "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+
+
+# ---------------------------------------------------------------- helpers
+def fa(x):
+    return str(x).translate(FA_DIGITS)
+
+
+def to_jalali(gy, gm, gd):
+    g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+    gy2 = gy + 1 if gm > 2 else gy
+    days = 355666 + 365 * gy + (gy2 + 3) // 4 - (gy2 + 99) // 100 + (gy2 + 399) // 400 + gd + g_d_m[gm - 1]
+    jy = -1595 + 33 * (days // 12053)
+    days %= 12053
+    jy += 4 * (days // 1461)
+    days %= 1461
+    if days > 365:
+        jy += (days - 1) // 365
+        days = (days - 1) % 365
+    jm = 1 + days // 31 if days < 186 else 7 + (days - 186) // 30
+    jd = 1 + (days % 31 if days < 186 else (days - 186) % 30)
+    return jy, jm, jd
+
+
+def jalali_str(iso):
+    y, m, d = map(int, iso.split("-"))
+    jy, jm, jd = to_jalali(y, m, d)
+    return f"{fa(jd)} {JALALI_MONTHS[jm - 1]} {fa(jy)}"
+
+
+def parse(path):
+    text = path.read_text(encoding="utf-8")
+    _, fm, body = text.split("---", 2)
+    meta = {}
+    for line in fm.strip().splitlines():
+        k, v = line.split(":", 1)
+        meta[k.strip()] = v.strip()
+    meta["body"] = body.strip()
+    return meta
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def between(src, start, end):
+    i = src.index(start)
+    j = src.index(end, i) + len(end)
+    return src[i:j]
+
+
+def plain(html_text):
+    return re.sub(r"<[^>]+>", "", html_text)
+
+
+# ---------------------------------------------------------------- shared shell from index.html
+INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
+SYMBOLS = between(INDEX, '<svg width="0" height="0"', "</defs>\n</svg>")
+TOPBAR = between(INDEX, '<div class="topbar">', "</div>\n</div>")
+HEADER = between(INDEX, '<header class="nav" id="nav">', "</header>")
+CONTACT = between(INDEX, '<section class="contact section" id="contact">', "</section>")
+FOOTER = between(INDEX, '<footer class="footer">', "</footer>")
+FAB = between(INDEX, '<a href="https://wa.me/989304990600" target="_blank" rel="noopener" class="fab"', "</a>")
+
+
+def localize_anchors(block):
+    """Turn in-page anchors (#services) into links back to the home page (/#services)."""
+    block = block.replace('src="assets/', 'src="/assets/')
+    block = block.replace('href="#top"', 'href="/"').replace('href="#home"', 'href="/"')
+    return re.sub(r'(<a\b[^>]*?)href="#(?!contact")([\w-]+)"', r'\1href="/#\2"', block)
+
+
+def header_for(active):
+    h = localize_anchors(HEADER).replace(' class="is-active"', "")
+    h = h.replace('href="/#services"', 'href="/services/"').replace('href="/blog/"', 'href="/blog/"')
+    if active:
+        h = h.replace(f'href="{active}"', f'href="{active}" class="is-active"', 1)
+    return h
+
+
+def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", preselect="", extra_head="", jsonld=None):
+    url = SITE + path
+    ld = f'\n  <script type="application/ld+json">{jsonld}</script>' if jsonld else ""
+    pre = f' data-preselect="{esc(preselect)}"' if preselect else ""
+    return f"""<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(desc)}" />
+  <meta name="theme-color" content="#8e3f7e" />
+  <link rel="canonical" href="{url}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:url" content="{url}" />
+  <meta property="og:site_name" content="Dr. Tohideh Jahandideh — Skin &amp; Beauty" />
+  <meta property="og:title" content="{esc(title)}" />
+  <meta property="og:description" content="{esc(desc)}" />
+  <meta property="og:image" content="{SITE}{og_image}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />{extra_head}{ld}
+</head>
+<body class="sub"{pre}>
+{SYMBOLS}
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+{TOPBAR}
+{header_for(active)}
+<main id="top">
+{body}
+{CONTACT}
+</main>
+{localize_anchors(FOOTER)}
+{FAB}
+<script src="/main.js"></script>
+</body>
+</html>
+"""
+
+
+def crumbs(items):
+    parts = []
+    for i, (label, href) in enumerate(items):
+        if href and i < len(items) - 1:
+            parts.append(f'<a href="{href}">{esc(label)}</a>')
+        else:
+            parts.append(f'<span aria-current="page">{esc(label)}</span>')
+    return '<nav class="crumbs wrap" aria-label="مسیر صفحه">' + '<i>/</i>'.join(parts) + "</nav>"
+
+
+ARROW = '<i class="btn__dot"><svg><use href="#arrow"/></svg></i>'
+
+
+def btn(label, href, kind="plum", extra=""):
+    return f'<a href="{href}" class="btn btn--{kind}"{extra}><span>{label}</span>{ARROW}</a>'
+
+
+def banner(title, sub, eyebrow):
+    return f"""<section class="pagehero wrap">
+  <div class="pagehero__card">
+    <svg class="pagehero__lily pagehero__lily--a" aria-hidden="true"><use href="#lily"/></svg>
+    <svg class="pagehero__lily pagehero__lily--b" aria-hidden="true"><use href="#lily"/></svg>
+    <span class="eyebrow eyebrow--light"><svg><use href="#spark"/></svg> {eyebrow}</span>
+    <h1>{title}</h1>
+    <p>{sub}</p>
+    <div class="pagehero__ctas">
+      {btn('رزرو مشاوره', '#contact', 'light')}
+      <a href="https://wa.me/989304990600" target="_blank" rel="noopener" class="btn btn--outline-light"><span>واتساپ</span><i class="btn__dot"><svg><use href="#i-wa"/></svg></i></a>
+    </div>
+  </div>
+</section>"""
+
+
+# ---------------------------------------------------------------- load content
+services = [parse(p) for p in sorted((ROOT / "content/services").glob("*.html"))]
+posts = [parse(p) for p in (ROOT / "content/blog").glob("*.html")]
+posts.sort(key=lambda p: p["date"], reverse=True)
+svc_by = {s["slug"]: s for s in services}
+post_by = {p["slug"]: p for p in posts}
+for p in posts:
+    words = len(plain(p["body"]).split())
+    p["read"] = max(2, math.ceil(words / 180))
+
+
+def art(post, big=False):
+    """Generated cover art: a soft gradient, a line-art lily and the category word."""
+    cls = "art art--big" if big else "art"
+    return f"""<div class="{cls}" style="--h:{post['hue']}" aria-hidden="true">
+      <svg class="art__lily"><use href="#lily"/></svg>
+      <svg class="art__sprig"><use href="#sprig"/></svg>
+      <span class="art__word">{esc(post['category'])}</span>
+      <img src="/assets/logo-mark.png" alt="" class="art__mark" />
+    </div>"""
+
+
+def post_card(p, extra_cls=""):
+    return f"""<article class="pcard reveal {extra_cls}" data-cat="{esc(p['category'])}">
+    <a href="/blog/{p['slug']}/" class="pcard__link">
+      {art(p)}
+      <div class="pcard__body">
+        <div class="pcard__meta"><span class="chip-cat">{esc(p['category'])}</span><time datetime="{p['date']}">{jalali_str(p['date'])}</time></div>
+        <h3>{esc(p['title'])}</h3>
+        <p>{esc(p['excerpt'])}</p>
+        <span class="pcard__more">ادامهٔ مطلب <svg><use href="#arrow"/></svg></span>
+      </div>
+    </a>
+  </article>"""
+
+
+def svc_card(s, i):
+    return f"""<article class="scard reveal" style="--d:{i % 4}">
+    <a href="/services/{s['slug']}/">
+      <div class="scard__img"><img src="/assets/services/{s['cover']}.webp" alt="{esc(s['name'])}" loading="lazy" /></div>
+      <div class="scard__body">
+        <span class="scard__no">{fa(f'{i + 1:02d}')}</span>
+        <small>{esc(s['kicker'])}</small>
+        <h3>{esc(s['name'])}</h3>
+        <p>{esc(s['short'])}</p>
+        <span class="scard__more">مشاهدهٔ خدمت <svg><use href="#arrow"/></svg></span>
+      </div>
+    </a>
+  </article>"""
+
+
+def cta_band():
+    return f"""<section class="ctaband wrap reveal">
+  <svg class="ctaband__lily ctaband__lily--a" aria-hidden="true"><use href="#lily"/></svg>
+  <svg class="ctaband__lily ctaband__lily--b" aria-hidden="true"><use href="#lily"/></svg>
+  <p class="ctaband__text">مجهز به به‌روزترین تجهیزات پزشکی، همراه با تیمی حرفه‌ای<br/>و متریال اورجینال، در کنار سلامت و زیبایی پوست و موی شما</p>
+  <div class="ctaband__actions">
+    <a href="tel:+989304990600" class="ctaband__tel"><svg><use href="#i-phone"/></svg> تلفن تماس <b class="tel" dir="ltr">۰۹۳۰ ۴۹۹ ۰۶۰۰</b></a>
+    {btn('دربارهٔ ما', '/#about', 'ghost')}
+  </div>
+</section>"""
+
+
+# ---------------------------------------------------------------- services index
+def build_services_index():
+    cards = "\n".join(svc_card(s, i) for i, s in enumerate(services))
+    body = f"""{crumbs([('خانه', '/'), ('خدمات ما', None)])}
+{banner('خدمات ما', 'مراقب سلامت و زیبایی پوست شما — با مدیریت دکتر توحیده جهاندیده', 'کلینیک زیبایی جهاندیده')}
+<section class="section svcgrid">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="eyebrow reveal"><svg><use href="#spark"/></svg> {fa(len(services))} خدمت تخصصی</span>
+        <h2 class="h2 reveal">هر خدمت، <em>طراحی‌شده</em> برای چهرهٔ شما</h2>
+        <p class="head__p reveal">همهٔ خدمات پس از مشاوره و بررسی دقیق پوست و تناسبات صورت، با متریال اورجینال انجام می‌شود.</p>
+      </div>
+    </div>
+    <div class="scards">
+{cards}
+    </div>
+  </div>
+</section>
+{cta_band()}"""
+    out = ROOT / "services/index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title="خدمات کلینیک زیبایی دکتر توحیده جهاندیده",
+                        desc="ژل لب، تزریق ژل و زاویه‌سازی، فیلر، بوتاکس، مزوتراپی، مزوژل، رفع خط خنده و لیفت با نخ در کلینیک دکتر جهاندیده، بلوار اندرزگو تهران.",
+                        path="/services/", body=body, active="/services/",
+                        og_image=f"/assets/services/{services[0]['cover']}.webp"), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- service page
+def build_service(s, idx):
+    facts = ""
+    if s.get("facts"):
+        items = [f.split("=", 1) for f in s["facts"].split("|")]
+        facts = '<ul class="facts">' + "".join(
+            f'<li><small>{esc(k.strip())}</small><b>{esc(v.strip())}</b></li>' for k, v in items) + "</ul>"
+    gallery = [g.strip() for g in s.get("gallery", "").split(",") if g.strip()]
+    gal = "".join(f'<figure class="gal__item reveal" style="--d:{i}"><img src="/assets/services/{g}.webp" alt="{esc(s["name"])} — نمونه‌کار" loading="lazy" /></figure>'
+                  for i, g in enumerate(gallery))
+    ba = ""
+    if s.get("ba"):
+        k = s["ba"]
+        ba = f"""<section class="section svc-ba">
+  <div class="wrap">
+    <div class="head head--center"><div>
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> نتیجهٔ واقعی</span>
+      <h2 class="h2 reveal">قبل و بعد <em>{esc(s['name'])}</em></h2>
+    </div></div>
+    <div class="ba reveal">
+      <div class="ba__stage" id="baStage" style="--pos:50%">
+        <div class="ba__img ba__img--after" id="baAfter"><img src="/assets/results/{k}-after.webp" alt="{esc(s['name'])} — بعد" loading="lazy" /></div>
+        <div class="ba__img ba__img--before" id="baBefore"><img src="/assets/results/{k}-before.webp" alt="{esc(s['name'])} — قبل" loading="lazy" /></div>
+        <span class="ba__tag ba__tag--b">قبل</span><span class="ba__tag ba__tag--a">بعد</span>
+        <div class="ba__handle" aria-hidden="true"><span><svg><use href="#arrow"/></svg><svg><use href="#arrow"/></svg></span></div>
+        <input type="range" min="0" max="100" value="50" class="ba__range" id="baRange" aria-label="مقایسهٔ قبل و بعد" />
+      </div>
+      <p class="ba__caption" id="baCaption">دستگیره را بکشید</p>
+    </div>
+  </div>
+</section>"""
+    others = "".join(f'<li><a href="/services/{o["slug"]}/"><span>{esc(o["name"])}</span><svg><use href="#arrow"/></svg></a></li>'
+                     for o in services if o is not s)
+    rel = [post_by[r.strip()] for r in s.get("related", "").split(",") if r.strip() in post_by]
+    related = ""
+    if rel:
+        related = f"""<section class="section related">
+  <div class="wrap">
+    <div class="head"><div>
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> بیشتر بدانید</span>
+      <h2 class="h2 reveal">مقاله‌های <em>مرتبط</em></h2>
+    </div>{btn('همهٔ مقالات', '/blog/', 'plum')}</div>
+    <div class="pcards pcards--2">{''.join(post_card(p) for p in rel)}</div>
+  </div>
+</section>"""
+    nxt = services[(idx + 1) % len(services)]
+    body = f"""{crumbs([('خانه', '/'), ('خدمات ما', '/services/'), (s['name'], None)])}
+<section class="svchero wrap">
+  <div class="svchero__card">
+    <svg class="svchero__lily" aria-hidden="true"><use href="#lily"/></svg>
+    <svg class="svchero__sprig" aria-hidden="true"><use href="#sprig"/></svg>
+    <div class="svchero__copy">
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> {esc(s['kicker'])}</span>
+      <h1 class="reveal">{esc(s['title'])}<small>در مطب دکتر جهاندیده</small></h1>
+      <p class="svchero__lead reveal">{esc(s['lead'])}</p>
+      <div class="hero__ctas reveal">
+        {btn('رزرو این خدمت', '#contact', 'gold')}
+        <a href="https://wa.me/989304990600" target="_blank" rel="noopener" class="btn btn--ghost"><span>مشاوره در واتساپ</span><i class="btn__dot"><svg><use href="#i-wa"/></svg></i></a>
+      </div>
+      {facts}
+    </div>
+    <div class="svchero__media reveal">
+      <div class="svchero__arch"><img src="/assets/services/{s['cover']}.webp" alt="{esc(s['title'])}" /></div>
+      <span class="svchero__tag"><svg><use href="#spark"/></svg> {esc(s['name'])}</span>
+    </div>
+  </div>
+</section>
+
+<section class="section svcbody">
+  <div class="wrap svcbody__grid">
+    <article class="prose reveal">
+      <span class="pill">خدمات {esc(s['name'])}</span>
+      {s['body']}
+    </article>
+    <aside class="side">
+      <div class="side__card side__card--plum">
+        <img src="/assets/logo-mark-light.png" alt="" />
+        <h3>مشاورهٔ {esc(s['name'])}</h3>
+        <p>برای بررسی شرایط و انتخاب بهترین روش، با ما در ارتباط باشید.</p>
+        {btn('رزرو نوبت', '#contact', 'light')}
+        <a href="tel:+989304990600" class="side__tel"><svg><use href="#i-phone"/></svg> <span class="tel" dir="ltr">۰۹۳۰ ۴۹۹ ۰۶۰۰</span></a>
+      </div>
+      <div class="side__card">
+        <h3>سایر خدمات</h3>
+        <ul class="side__list">{others}</ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="gal wrap">{gal}</section>
+{ba}
+{cta_band()}
+{related}
+<nav class="nextsvc wrap reveal"><a href="/services/{nxt['slug']}/"><small>خدمت بعدی</small><b>{esc(nxt['name'])}</b><svg><use href="#arrow"/></svg></a></nav>"""
+    jsonld = ('{"@context":"https://schema.org","@type":"Service","name":' + _json(s["title"]) +
+              ',"description":' + _json(s["lead"]) + ',"provider":{"@id":"' + SITE + '/#clinic"},"areaServed":"تهران","url":"' + SITE + f'/services/{s["slug"]}/"' + '}')
+    out = ROOT / f"services/{s['slug']}/index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title=f"{s['title']} | کلینیک زیبایی دکتر توحیده جهاندیده", desc=s["lead"],
+                        path=f"/services/{s['slug']}/", body=body, active="/services/",
+                        og_image=f"/assets/services/{s['cover']}.webp", preselect=s["name"], jsonld=jsonld), encoding="utf-8")
+
+
+def _json(s):
+    import json
+    return json.dumps(s, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------- blog index
+def build_blog_index():
+    cats = []
+    for p in posts:
+        if p["category"] not in cats:
+            cats.append(p["category"])
+    chips = '<button class="is-on" data-filter="*">همه</button>' + "".join(
+        f'<button data-filter="{esc(c)}">{esc(c)}</button>' for c in cats)
+    feat = posts[0]
+    featured = f"""<article class="feature reveal">
+    <a href="/blog/{feat['slug']}/">
+      {art(feat, big=True)}
+      <div class="feature__body">
+        <div class="pcard__meta"><span class="chip-cat">{esc(feat['category'])}</span><time datetime="{feat['date']}">{jalali_str(feat['date'])}</time><span>{fa(feat['read'])} دقیقه مطالعه</span></div>
+        <h2>{esc(feat['title'])}</h2>
+        <p>{esc(feat['excerpt'])}</p>
+        <span class="btn btn--plum"><span>خواندن مقاله</span>{ARROW}</span>
+      </div>
+    </a>
+  </article>"""
+    cards = "\n".join(post_card(p) for p in posts[1:])
+    body = f"""{crumbs([('خانه', '/'), ('بلاگ', None)])}
+{banner('مجلهٔ زیبایی', 'آموزش‌ها، مراقبت‌ها و پاسخ پرسش‌های شما؛ از زبان دکتر توحیده جهاندیده', 'بلاگ')}
+<section class="section blog">
+  <div class="wrap">
+    {featured}
+    <div class="filters reveal" role="tablist" aria-label="دسته‌بندی مقالات">{chips}</div>
+    <div class="pcards" id="postGrid">
+{cards}
+    </div>
+  </div>
+</section>
+{cta_band()}"""
+    out = ROOT / "blog/index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title="مجلهٔ زیبایی | بلاگ کلینیک دکتر توحیده جهاندیده",
+                        desc="مقالات آموزشی دربارهٔ ژل لب، فیلر، بوتاکس، مزوتراپی، مزوژل و مراقبت از پوست و مو، از کلینیک زیبایی دکتر توحیده جهاندیده.",
+                        path="/blog/", body=body, active="/blog/"), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- blog post
+def build_post(p, idx):
+    # add ids to h2s and build a table of contents
+    toc = []
+
+    def add_id(m):
+        n = len(toc) + 1
+        toc.append(plain(m.group(1)))
+        return f'<h2 id="s{n}">{m.group(1)}</h2>'
+    body_html = re.sub(r"<h2>(.*?)</h2>", add_id, p["body"])
+    toc_html = "".join(f'<li><a href="#s{i + 1}"><span>{fa(i + 1)}</span>{esc(t)}</a></li>' for i, t in enumerate(toc))
+    svc = svc_by.get(p.get("service", ""))
+    svc_card_html = ""
+    if svc:
+        svc_card_html = f"""<a href="/services/{svc['slug']}/" class="side__svc">
+        <img src="/assets/services/{svc['cover']}.webp" alt="" loading="lazy" />
+        <div><small>خدمت مرتبط</small><b>{esc(svc['name'])}</b><span>مشاهدهٔ خدمت <svg><use href="#arrow"/></svg></span></div>
+      </a>"""
+    more = [q for q in posts if q is not p]
+    more.sort(key=lambda q: (q["category"] != p["category"], q["date"]), reverse=False)
+    more = more[:3]
+    newer = posts[idx - 1] if idx > 0 else None
+    older = posts[idx + 1] if idx + 1 < len(posts) else None
+    pn = '<nav class="prevnext">'
+    pn += f'<a href="/blog/{older["slug"]}/" class="prevnext__a"><small>مقالهٔ قبلی</small><b>{esc(older["title"])}</b></a>' if older else "<span></span>"
+    pn += f'<a href="/blog/{newer["slug"]}/" class="prevnext__b"><small>مقالهٔ بعدی</small><b>{esc(newer["title"])}</b></a>' if newer else "<span></span>"
+    pn += "</nav>"
+    body = f"""<div class="readprog" aria-hidden="true"><i id="readProgress"></i></div>
+{crumbs([('خانه', '/'), ('بلاگ', '/blog/'), (p['title'], None)])}
+<header class="posthero wrap">
+  <div class="posthero__meta reveal"><span class="chip-cat">{esc(p['category'])}</span><time datetime="{p['date']}">{jalali_str(p['date'])}</time><span>{fa(p['read'])} دقیقه مطالعه</span></div>
+  <h1 class="reveal">{esc(p['title'])}</h1>
+  <p class="posthero__lead reveal">{esc(p['excerpt'])}</p>
+  <div class="posthero__author reveal"><img src="/assets/doctor.webp" alt="" /><div><b>دکتر توحیده جهاندیده</b><small>متخصص زیبایی، پوست و مو</small></div></div>
+  <div class="reveal">{art(p, big=True)}</div>
+</header>
+<section class="section postwrap">
+  <div class="wrap post__grid">
+    <article class="prose post__body">
+      {body_html}
+      <div class="post__foot">
+        <p class="post__note">این مطلب جنبهٔ آموزشی دارد و جایگزین معاینه و مشاورهٔ پزشک نیست. برای انتخاب روش مناسب، با ما مشورت کنید.</p>
+        <p class="post__src">برگرفته از <a href="https://www.instagram.com/p/{p['source']}/" target="_blank" rel="noopener">پست اینستاگرام دکتر جهاندیده</a></p>
+        <div class="post__share">
+          <span>اشتراک‌گذاری:</span>
+          <a href="https://wa.me/?text={esc(p['title'])}%20{SITE}/blog/{p['slug']}/" target="_blank" rel="noopener" aria-label="واتساپ"><svg><use href="#i-wa"/></svg></a>
+          <a href="https://t.me/share/url?url={SITE}/blog/{p['slug']}/" target="_blank" rel="noopener" aria-label="تلگرام"><svg><use href="#i-tg"/></svg></a>
+        </div>
+      </div>
+      {pn}
+    </article>
+    <aside class="side side--sticky">
+      <div class="side__card">
+        <h3>در این مقاله</h3>
+        <ol class="toc">{toc_html}</ol>
+      </div>
+      {svc_card_html}
+      <div class="side__card side__card--plum">
+        <img src="/assets/logo-mark-light.png" alt="" />
+        <h3>سؤالی دارید؟</h3>
+        <p>مشاوره در واتساپ، پاسخ از طرف کلینیک.</p>
+        <a href="https://wa.me/989304990600" target="_blank" rel="noopener" class="btn btn--light"><span>گفتگو در واتساپ</span><i class="btn__dot"><svg><use href="#i-wa"/></svg></i></a>
+      </div>
+    </aside>
+  </div>
+</section>
+<section class="section related">
+  <div class="wrap">
+    <div class="head"><div>
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> ادامه دهید</span>
+      <h2 class="h2 reveal">مقاله‌های <em>دیگر</em></h2>
+    </div>{btn('همهٔ مقالات', '/blog/', 'plum')}</div>
+    <div class="pcards">{''.join(post_card(q) for q in more)}</div>
+  </div>
+</section>"""
+    jsonld = ('{"@context":"https://schema.org","@type":"BlogPosting","headline":' + _json(p["title"]) +
+              ',"description":' + _json(p["excerpt"]) + f',"datePublished":"{p["date"]}","inLanguage":"fa",' +
+              '"author":{"@type":"Person","name":"دکتر توحیده جهاندیده"},"publisher":{"@id":"' + SITE + '/#clinic"},' +
+              f'"mainEntityOfPage":"{SITE}/blog/{p["slug"]}/","image":"{SITE}/assets/doctor.webp"' + "}")
+    out = ROOT / f"blog/{p['slug']}/index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title=f"{p['title']} | دکتر توحیده جهاندیده", desc=p["excerpt"],
+                        path=f"/blog/{p['slug']}/", body=body, active="/blog/",
+                        preselect=svc["name"] if svc else "", jsonld=jsonld), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- home page "latest articles" block
+def refresh_home():
+    global INDEX
+    start, end = "<!-- BLOG:START -->", "<!-- BLOG:END -->"
+    if start not in INDEX:
+        return
+    cards = "".join(post_card(p) for p in posts[:3])
+    block = f"""{start}
+  <section class="section related homeblog" id="blog">
+    <div class="wrap">
+      <div class="head"><div>
+        <span class="eyebrow reveal"><svg><use href="#spark"/></svg> مجلهٔ زیبایی</span>
+        <h2 class="h2 reveal">تازه‌ترین <em>مقالات</em></h2>
+        <p class="head__p reveal">آموزش‌ها و مراقبت‌ها، از زبان دکتر جهاندیده.</p>
+      </div>{btn('همهٔ مقالات', '/blog/', 'plum')}</div>
+      <div class="pcards">{cards}</div>
+    </div>
+  </section>
+  {end}"""
+    INDEX = INDEX[:INDEX.index(start)] + block + INDEX[INDEX.index(end) + len(end):]
+    (ROOT / "index.html").write_text(INDEX, encoding="utf-8")
+
+
+def build_sitemap():
+    today = date.today().isoformat()
+    urls = [("/", today, "1.0"), ("/services/", today, "0.9"), ("/blog/", today, "0.8")]
+    urls += [(f"/services/{s['slug']}/", today, "0.8") for s in services]
+    urls += [(f"/blog/{p['slug']}/", p["date"], "0.6") for p in posts]
+    body = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>\n" for u, d, pr in urls)
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n",
+        encoding="utf-8")
+
+
+if __name__ == "__main__":
+    refresh_home()
+    build_services_index()
+    for i, s in enumerate(services):
+        build_service(s, i)
+    build_blog_index()
+    for i, p in enumerate(posts):
+        build_post(p, i)
+    build_sitemap()
+    print(f"built: services index + {len(services)} services, blog index + {len(posts)} posts, sitemap")

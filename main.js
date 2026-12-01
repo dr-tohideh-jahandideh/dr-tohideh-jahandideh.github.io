@@ -6,19 +6,22 @@
 
   // Intro: curtain lifts, then the hero title rises
   const loader = $('#loader');
+  if (!loader) document.body.classList.add('is-loaded');
   const lift = () => {
     loader.classList.add('is-done');
     setTimeout(() => document.body.classList.add('is-loaded'), 450);
     setTimeout(() => loader.classList.add('is-gone'), 1400);
   };
-  if (reduced) { loader.classList.add('is-gone'); document.body.classList.add('is-loaded'); }
-  else if (document.readyState === 'complete') setTimeout(lift, 900);
-  else addEventListener('load', () => setTimeout(lift, 700));
-  setTimeout(() => !loader.classList.contains('is-done') && lift(), 3500); // never hold the page hostage
+  if (loader) {
+    if (reduced) { loader.classList.add('is-gone'); document.body.classList.add('is-loaded'); }
+    else if (document.readyState === 'complete') setTimeout(lift, 900);
+    else addEventListener('load', () => setTimeout(lift, 700));
+    setTimeout(() => !loader.classList.contains('is-done') && lift(), 3500); // never hold the page hostage
+  }
 
   // Cursor halo
   const cur = $('#cursor');
-  if (!reduced && matchMedia('(pointer:fine)').matches) {
+  if (cur && !reduced && matchMedia('(pointer:fine)').matches) {
     let x = 0, y = 0, cx = 0, cy = 0;
     addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; cur.classList.add('is-on'); cur.classList.toggle('is-link', !!e.target.closest('a,button,summary,.ba__stage')); }, { passive: true });
     document.addEventListener('pointerleave', () => cur.classList.remove('is-on'));
@@ -47,10 +50,11 @@
   }));
 
   // Active link on scroll
-  const sections = $$('a', links).map(a => $(a.getAttribute('href'))).filter(Boolean);
+  const hashLinks = $$('a[href^="#"]', links);
+  const sections = hashLinks.map(a => $(a.getAttribute('href'))).filter(Boolean);
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    $$('a', links).forEach(a => a.classList.toggle('is-active', $(a.getAttribute('href')) === e.target));
+    hashLinks.forEach(a => a.classList.toggle('is-active', $(a.getAttribute('href')) === e.target));
   }), { rootMargin: '-45% 0px -50% 0px' });
   sections.forEach(s => spy.observe(s));
 
@@ -106,6 +110,7 @@
 
   // Before / After slider
   const stage = $('#baStage'), range = $('#baRange');
+  if (stage) {
   range.addEventListener('input', () => stage.style.setProperty('--pos', range.value + '%'));
   const captions = { 'ژل لب': 'فرم‌دهی طبیعی', 'رفع خط خنده': 'چهره‌ای جوان‌تر', 'بوتاکس': 'پیشانی صاف و آرام', 'فیلر زیر چشم': 'نگاهی شاداب' };
   const setLayer = (el, src, label) => {
@@ -131,9 +136,27 @@
   }));
   // Load first tab's photos if provided
   $('.ba__tabs button.is-on')?.dataset.before && $('.ba__tabs button.is-on').click();
+  }
 
   // Service "book" links preselect the service in the form
-  $$('[data-service]').forEach(a => a.addEventListener('click', () => { $('#fService').value = a.dataset.service; }));
+  $$('[data-service]').forEach(a => a.addEventListener('click', () => { const s = $('#fService'); if (s) s.value = a.dataset.service; }));
+  // Preselect from page (service pages set data-preselect on <body>)
+  if (document.body.dataset.preselect && $('#fService')) $('#fService').value = document.body.dataset.preselect;
+
+  // Article reading progress
+  const prog = $('#readProgress'), article = $('.post__body');
+  if (prog && article) addEventListener('scroll', () => {
+    const r = article.getBoundingClientRect();
+    prog.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))})`;
+  }, { passive: true });
+
+  // Blog category filter
+  const fbtns = $$('.filters button');
+  fbtns.forEach(b => b.addEventListener('click', () => {
+    fbtns.forEach(x => x.classList.toggle('is-on', x === b));
+    const f = b.dataset.filter;
+    $$('#postGrid .pcard').forEach(c => c.classList.toggle('is-hidden', f !== '*' && c.dataset.cat !== f));
+  }));
 
   // Analytics: count contact intents (WhatsApp, phone, Instagram)
   const track = (name, params) => typeof gtag === 'function' && gtag('event', name, params);
@@ -147,7 +170,7 @@
 
   // Booking form → WhatsApp
   const form = $('#bookForm'), note = $('#formNote');
-  form.addEventListener('submit', e => {
+  if (form) form.addEventListener('submit', e => {
     e.preventDefault();
     const name = form.name.value.trim(), phone = form.phone.value.trim();
     $$('.field', form).forEach(f => f.classList.remove('is-error'));

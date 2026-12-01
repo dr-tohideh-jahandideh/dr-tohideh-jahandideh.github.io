@@ -36,14 +36,34 @@ A handcrafted static site, in Persian and right-to-left, with no build step and 
 - **Hero:** the doctor's portrait sits in an arch, next to a rotating *Skin & Beauty* stamp.
 - **Before / after:** a drag slider showing real results for lips, smile lines, Botox and under-eye filler.
 - **Lip gallery:** an endlessly scrolling strip of the doctor's signature work.
+- **Services:** a page for each of the 8 treatments, with real results, a before/after slider and related articles.
+- **Beauty journal (blog):** articles adapted from the doctor's own Instagram posts, with Persian (Jalali) dates, a table of contents and a reading-progress bar.
 - **Booking:** the form opens a WhatsApp chat with the visitor's details already filled in.
 - **Responsive and accessible:** works from phones to wide screens and respects reduced-motion settings.
 
 ```
-index.html      page structure and content
+index.html      home page
 styles.css      design system and all styling
-main.js         interactions (curtain, reveals, slider, gallery, form)
-assets/         logo, portraits, results and gallery images
+main.js         interactions (curtain, reveals, slider, gallery, blog filter, form)
+assets/         logo, portraits, results, gallery and service images
+services/ blog/ generated pages (do not edit by hand — edit content/ and run build.py)
+```
+
+### Pages & content
+
+```
+content/services/*.html   one file per service  → /services/<slug>/
+content/blog/*.html       one file per article  → /blog/<slug>/
+build.py                  generates those pages, the home "latest articles" block and sitemap.xml
+```
+
+Each content file starts with a small header between `---` lines (title, slug, date, category, …) followed by the HTML body.
+The header, footer and booking form are taken from `index.html`, so edit them there.
+
+**Add an article:** copy any file in `content/blog/`, change the header and text, then run:
+
+```bash
+python3 build.py
 ```
 
 ### Run locally
