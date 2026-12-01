@@ -124,9 +124,8 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/Vazirmatn-arabic-normal-200-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/fonts/fonts.css" />
   <link rel="stylesheet" href="/styles.css" />{extra_head}{ld}
 </head>
 <body class="sub"{pre}>
@@ -231,6 +230,15 @@ def svc_card(s, i):
   </article>"""
 
 
+def reel(code, title="", big=False):
+    cls = "reel reel--big reveal" if big else "reel reveal"
+    return f"""<figure class="{cls}">
+      <video src="/assets/video/{code}.mp4" poster="/assets/video/{code}.webp" preload="none" playsinline controlslist="nodownload" aria-label="{esc(title)}"></video>
+      <button class="reel__play" type="button" aria-label="پخش ویدیو"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
+      <figcaption>{esc(title)}</figcaption>
+    </figure>"""
+
+
 def cta_band():
     return f"""<section class="ctaband wrap reveal">
   <svg class="ctaband__lily ctaband__lily--a" aria-hidden="true"><use href="#lily"/></svg>
@@ -284,14 +292,16 @@ def build_service(s, idx):
     ba = ""
     if s.get("ba"):
         k = s["ba"]
+        ratio = s.get("ba_ratio", "2/1")
+        ba_cls = "ba ba--portrait" if ratio != "2/1" else "ba"
         ba = f"""<section class="section svc-ba">
   <div class="wrap">
     <div class="head head--center"><div>
       <span class="eyebrow reveal"><svg><use href="#spark"/></svg> نتیجهٔ واقعی</span>
       <h2 class="h2 reveal">قبل و بعد <em>{esc(s['name'])}</em></h2>
     </div></div>
-    <div class="ba reveal">
-      <div class="ba__stage" id="baStage" style="--pos:50%">
+    <div class="{ba_cls} reveal">
+      <div class="ba__stage" id="baStage" style="--pos:50%;aspect-ratio:{ratio}">
         <div class="ba__img ba__img--after" id="baAfter"><img src="/assets/results/{k}-after.webp" alt="{esc(s['name'])} — بعد" loading="lazy" /></div>
         <div class="ba__img ba__img--before" id="baBefore"><img src="/assets/results/{k}-before.webp" alt="{esc(s['name'])} — قبل" loading="lazy" /></div>
         <span class="ba__tag ba__tag--b">قبل</span><span class="ba__tag ba__tag--a">بعد</span>
@@ -299,6 +309,23 @@ def build_service(s, idx):
         <input type="range" min="0" max="100" value="50" class="ba__range" id="baRange" aria-label="مقایسهٔ قبل و بعد" />
       </div>
       <p class="ba__caption" id="baCaption">دستگیره را بکشید</p>
+    </div>
+  </div>
+</section>"""
+    video = ""
+    if s.get("video"):
+        v = s["video"]
+        video = f"""<section class="section svcvideo">
+  <div class="wrap svcvideo__grid">
+    {reel(v, s.get('video_title', ''), big=True)}
+    <div class="svcvideo__copy">
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> از نزدیک ببینید</span>
+      <h2 class="h2 reveal">{esc(s.get('video_title', s['name']))}</h2>
+      <p class="reveal">ویدیویی از صفحهٔ اینستاگرام دکتر جهاندیده دربارهٔ {esc(s['name'])}. برای دیدن نمونه‌کارهای بیشتر، ما را در اینستاگرام دنبال کنید.</p>
+      <div class="hero__ctas reveal">
+        {btn('رزرو این خدمت', '#contact', 'plum')}
+        <a href="https://www.instagram.com/dr.tohideh.jahandideh/" target="_blank" rel="noopener" class="btn btn--ghost"><span>اینستاگرام</span><i class="btn__dot"><svg><use href="#i-insta"/></svg></i></a>
+      </div>
     </div>
   </div>
 </section>"""
@@ -363,6 +390,7 @@ def build_service(s, idx):
 
 <section class="gal wrap">{gal}</section>
 {ba}
+{video}
 {cta_band()}
 {related}
 <nav class="nextsvc wrap reveal"><a href="/services/{nxt['slug']}/"><small>خدمت بعدی</small><b>{esc(nxt['name'])}</b><svg><use href="#arrow"/></svg></a></nav>"""

@@ -205,7 +205,7 @@ svg { width: 1em; height: 1em; }
   top: calc(20% + var(--my, 0) * 30px); left: calc(-20% + var(--mx, 0) * 30px);
   transition: top .9s var(--ease), left .9s var(--ease);
 }
-.arch__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 20%; transform: scale(1.06); transition: transform 1.6s var(--ease); }
+.arch__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.06); transition: transform 1.6s var(--ease); }
 .hero__card:hover .arch__photo { transform: scale(1.1); }
 .arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(58,26,52,.85)); z-index: 1; }
 .arch::before { z-index: 2; }
@@ -777,7 +777,7 @@ svg { width: 1em; height: 1em; }
 .posthero h1 { font-size: clamp(1.9rem, 4.4vw, 3.2rem); font-weight: 800; color: var(--plum-900); line-height: 1.5; margin: 18px auto 14px; max-width: 860px; }
 .posthero__lead { color: var(--ink-2); font-size: 1.1rem; max-width: 680px; margin: 0 auto; }
 .posthero__author { display: inline-flex; align-items: center; gap: 12px; margin: 26px 0 34px; text-align: start; }
-.posthero__author img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 30% 15%; border: 2px solid var(--gold-soft); }
+.posthero__author img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 28%; border: 2px solid var(--gold-soft); }
 .posthero__author b { display: block; color: var(--plum-900); }
 .posthero__author small { color: var(--ink-2); }
 .postwrap { padding-top: 50px; }
@@ -823,3 +823,27 @@ svg { width: 1em; height: 1em; }
   .art--big { aspect-ratio: 4/3; }
   .pagehero__lily { opacity: .4; }
 }
+
+/* ---------- Reels (vertical videos) ---------- */
+.reels { background: linear-gradient(var(--ivory), var(--plum-50) 50%, var(--ivory)); }
+.reels__row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.reel { position: relative; margin: 0; aspect-ratio: 9/16; border-radius: 28px; overflow: hidden; background: var(--plum-900); box-shadow: var(--shadow); isolation: isolate; }
+.reel:nth-child(even) { margin-top: 44px; }
+.reel::before { content: ""; position: absolute; inset: 8px; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); z-index: 2; pointer-events: none; transition: opacity .4s; }
+.reel video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel figcaption { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 60px 18px 20px; color: #fff; font-weight: 700; font-size: .95rem; line-height: 1.6; background: linear-gradient(transparent, rgba(58,26,52,.85)); transition: opacity .4s; pointer-events: none; }
+.reel__play { position: absolute; z-index: 3; top: 50%; left: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: var(--plum); background: rgba(255,255,255,.88); backdrop-filter: blur(6px); box-shadow: 0 12px 30px -10px rgba(0,0,0,.4); transition: transform .5s var(--ease), opacity .3s; }
+.reel__play svg { width: 28px; height: 28px; margin-left: 4px; }
+.reel__play::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); animation: ripple 2.4s infinite; }
+.reel:hover .reel__play { transform: scale(1.08); }
+.reel.is-playing .reel__play, .reel.is-playing figcaption, .reel.is-playing::before { opacity: 0; pointer-events: none; }
+.reel--big { max-width: 360px; justify-self: center; width: 100%; }
+.reel--big:nth-child(even) { margin-top: 0; }
+.svcvideo { background: linear-gradient(var(--ivory), var(--cream)); }
+.svcvideo__grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(30px, 6vw, 90px); align-items: center; }
+.svcvideo__copy p { color: var(--ink-2); margin: 16px 0 26px; max-width: 460px; }
+.ba--portrait { max-width: 560px; }
+.ba--portrait::before { inset: 18px -18px -18px 18px; }
+@media (max-width: 1080px) { .reels__row { grid-template-columns: repeat(2, 1fr); } .reel:nth-child(even) { margin-top: 0; } }
+@media (max-width: 900px) { .svcvideo__grid { grid-template-columns: 1fr; } .reel--big { max-width: 300px; } }
+@media (max-width: 560px) { .reels__row { grid-template-columns: repeat(2, 1fr); gap: 12px; } .reel { border-radius: 20px; } .reel figcaption { font-size: .8rem; padding: 40px 12px 14px; } .reel__play { width: 54px; height: 54px; margin: -27px 0 0 -27px; } }

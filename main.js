@@ -150,6 +150,22 @@
     prog.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))})`;
   }, { passive: true });
 
+  // Reels: tap to play with sound; only one plays at a time
+  const reels = $$('.reel');
+  reels.forEach(r => {
+    const v = $('video', r), b = $('.reel__play', r);
+    const play = () => {
+      reels.forEach(o => { if (o !== r) { $('video', o).pause(); } });
+      v.controls = true; r.classList.add('is-playing');
+      v.play().catch(() => { v.muted = true; v.play().catch(() => { r.classList.remove('is-playing'); v.controls = false; }); });
+      typeof gtag === 'function' && gtag('event', 'video_play', { video: v.getAttribute('src') });
+    };
+    b.addEventListener('click', play);
+    v.addEventListener('pause', () => { if (!v.seeking) r.classList.remove('is-playing'); });
+    v.addEventListener('play', () => r.classList.add('is-playing'));
+    v.addEventListener('ended', () => { r.classList.remove('is-playing'); v.controls = false; });
+  });
+
   // Blog category filter
   const fbtns = $$('.filters button');
   fbtns.forEach(b => b.addEventListener('click', () => {

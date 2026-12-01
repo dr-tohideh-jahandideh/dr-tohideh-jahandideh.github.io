@@ -19,9 +19,8 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-L8PK5F0Y2D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L8PK5F0Y2D');</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/Vazirmatn-arabic-normal-200-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/fonts/fonts.css" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"تزریق ژل لب","description":"لب‌ها تأثیر شگرفی در زیبایی و جذابیت صورت دارند. با تزریق ژل لب، حجم، فرم و تقارن لب‌ها مطابق سلیقهٔ شما و تناسبات صورتتان طراحی می‌شود.","provider":{"@id":"https://dr-tohideh-jahandideh.github.io/#clinic"},"areaServed":"تهران","url":"https://dr-tohideh-jahandideh.github.io/services/lip-gel/"}</script>
 </head>
@@ -163,7 +162,7 @@
       <h2 class="h2 reveal">قبل و بعد <em>ژل لب</em></h2>
     </div></div>
     <div class="ba reveal">
-      <div class="ba__stage" id="baStage" style="--pos:50%">
+      <div class="ba__stage" id="baStage" style="--pos:50%;aspect-ratio:2/1">
         <div class="ba__img ba__img--after" id="baAfter"><img src="/assets/results/lips-after.webp" alt="ژل لب — بعد" loading="lazy" /></div>
         <div class="ba__img ba__img--before" id="baBefore"><img src="/assets/results/lips-before.webp" alt="ژل لب — قبل" loading="lazy" /></div>
         <span class="ba__tag ba__tag--b">قبل</span><span class="ba__tag ba__tag--a">بعد</span>
@@ -171,6 +170,24 @@
         <input type="range" min="0" max="100" value="50" class="ba__range" id="baRange" aria-label="مقایسهٔ قبل و بعد" />
       </div>
       <p class="ba__caption" id="baCaption">دستگیره را بکشید</p>
+    </div>
+  </div>
+</section>
+<section class="section svcvideo">
+  <div class="wrap svcvideo__grid">
+    <figure class="reel reel--big reveal">
+      <video src="/assets/video/C11mBgIo0Ba.mp4" poster="/assets/video/C11mBgIo0Ba.webp" preload="none" playsinline controlslist="nodownload" aria-label="مراحل تزریق فیلر لب برای لیفت و فرم‌دهی"></video>
+      <button class="reel__play" type="button" aria-label="پخش ویدیو"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
+      <figcaption>مراحل تزریق فیلر لب برای لیفت و فرم‌دهی</figcaption>
+    </figure>
+    <div class="svcvideo__copy">
+      <span class="eyebrow reveal"><svg><use href="#spark"/></svg> از نزدیک ببینید</span>
+      <h2 class="h2 reveal">مراحل تزریق فیلر لب برای لیفت و فرم‌دهی</h2>
+      <p class="reveal">ویدیویی از صفحهٔ اینستاگرام دکتر جهاندیده دربارهٔ ژل لب. برای دیدن نمونه‌کارهای بیشتر، ما را در اینستاگرام دنبال کنید.</p>
+      <div class="hero__ctas reveal">
+        <a href="#contact" class="btn btn--plum"><span>رزرو این خدمت</span><i class="btn__dot"><svg><use href="#arrow"/></svg></i></a>
+        <a href="https://www.instagram.com/dr.tohideh.jahandideh/" target="_blank" rel="noopener" class="btn btn--ghost"><span>اینستاگرام</span><i class="btn__dot"><svg><use href="#i-insta"/></svg></i></a>
+      </div>
     </div>
   </div>
 </section>
