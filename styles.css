@@ -232,7 +232,8 @@ svg { width: 1em; height: 1em; }
 .chip--2 { bottom: 16%; inset-inline-end: -6%; animation-delay: -2s; }
 .chip--3 { flex-direction: column; align-items: flex-start; gap: 0; top: 48%; inset-inline-end: -2%; animation-delay: -4s; }
 .chip--3 small { font-weight: 400; color: var(--ink-2); font-size: .76rem; }
-.chip__dot { width: 8px; height: 8px; border-radius: 50%; background: #3cbf73; box-shadow: 0 0 0 0 rgba(60,191,115,.5); animation: ping 2s infinite; }
+.chip__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #3cbf73; }
+.chip__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(60,191,115,.5); animation: ping 2s infinite; }
 
 /* ---------- Marquee ---------- */
 .marquee { overflow: hidden; padding: 20px 0; border-block: 1px solid var(--line); background: var(--ivory); }
@@ -498,7 +499,8 @@ svg { width: 1em; height: 1em; }
 @keyframes floaty { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 @keyframes marquee { to { transform: translateX(50%); } }
 @keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.7) rotate(45deg); opacity: .6; } }
-@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(60,191,115,.5); } 100% { box-shadow: 0 0 0 10px rgba(60,191,115,0); } }
+@keyframes ping { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3.5); opacity: 0; } }
+.is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
 @keyframes ripple { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.6); opacity: 0; } }
 
 /* ---------- Responsive ---------- */

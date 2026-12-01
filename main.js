@@ -14,9 +14,19 @@
   };
   if (loader) {
     if (reduced) { loader.classList.add('is-gone'); document.body.classList.add('is-loaded'); }
-    else if (document.readyState === 'complete') setTimeout(lift, 900);
-    else addEventListener('load', () => setTimeout(lift, 700));
-    setTimeout(() => !loader.classList.contains('is-done') && lift(), 3500); // never hold the page hostage
+    else {
+      // Lift as soon as what the curtain reveals is ready (hero photo + fonts), not when every
+      // image, video poster and analytics script has loaded. Capped so it never holds the page.
+      const hero = $('.arch__photo');
+      const ready = Promise.all([
+        document.fonts ? document.fonts.ready : null,
+        hero && hero.decode ? hero.decode().catch(() => {}) : null,
+      ]);
+      const cap = new Promise(r => setTimeout(r, 1800));
+      let lifted = false;
+      const go = () => { if (!lifted) { lifted = true; setTimeout(lift, 350); } };
+      Promise.race([ready, cap]).then(go);
+    }
   }
 
   // Cursor halo
@@ -36,7 +46,7 @@
     nav.classList.toggle('is-scrolled', y > 10);
     fab.classList.toggle('is-on', y > 600);
   };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  addEventListener('scroll', onScroll, { passive: true }); requestAnimationFrame(onScroll); // rAF: don't force a layout during startup
 
   // Mobile menu
   const burger = $('#burger'), links = $('#navLinks');
@@ -77,6 +87,11 @@
       track.appendChild(c);
     });
   });
+
+  // Pause looping animations (marquees, spinning rings, floating chips) while off-screen,
+  // so phones aren't repainting things nobody can see.
+  const offscreen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-off', !e.isIntersecting)), { rootMargin: '100px' });
+  $$('main > section, main > div.marquee, .fab').forEach(el => offscreen.observe(el));
 
   // Count-up stats
   const counter = new IntersectionObserver(es => es.forEach(e => {

@@ -140,8 +140,7 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/icon-512.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');(function(){{var done=0,ev=['scroll','pointerdown','keydown','touchstart'];function ga(){{if(done)return;done=1;ev.forEach(function(e){{removeEventListener(e,ga)}});var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id={GA_ID}';document.head.appendChild(s);}}ev.forEach(function(e){{addEventListener(e,ga,{{once:true,passive:true}})}});addEventListener('load',function(){{setTimeout(ga,4000)}});}})();</script>
   <link rel="preload" href="/assets/fonts/Vazirmatn-arabic-normal-200-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts/fonts.css" />
   <link rel="stylesheet" href="/styles.css" />
