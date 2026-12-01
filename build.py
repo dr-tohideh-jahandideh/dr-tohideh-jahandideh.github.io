@@ -124,9 +124,11 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>
+  <script>(function(){{try{{var q=new URLSearchParams(location.search).get('theme');if(q){{localStorage.setItem('theme',q);localStorage.setItem('themeCompare','1');}}if(localStorage.getItem('theme')==='v2')document.documentElement.classList.add('v2');}}catch(e){{}}}})();</script>
   <link rel="preload" href="/assets/fonts/Vazirmatn-arabic-normal-200-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts/fonts.css" />
-  <link rel="stylesheet" href="/styles.css" />{extra_head}{ld}
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/assets/theme-v2.css" />{extra_head}{ld}
 </head>
 <body class="sub"{pre}>
 {SYMBOLS}

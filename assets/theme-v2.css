@@ -1,0 +1,145 @@
+/* =========================================================
+   Theme v2 — "Orchid & Blush"
+   Brighter, more luminous art direction. Active only when <html class="v2">
+   (visit any page with ?theme=v2 ; ?theme=v1 to go back).
+   ========================================================= */
+@font-face {
+  font-family: "Nastaliq";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/assets/fonts/NotoNastaliqUrdu-arabic-400-700.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+html.v2 {
+  --plum: #a3388f;          /* logo plum, lifted & more saturated */
+  --plum-600: #8b2c79;
+  --plum-900: #3b1036;      /* deep aubergine (replaces cocoa brown) */
+  --plum-50: #fdf1f8;
+  --orchid: #c254a8;
+  --rose: #e98fb5;
+  --peach: #f9d3c4;
+  --cream: #fff4f2;         /* blush pearl */
+  --cream-2: #fde9ea;
+  --ivory: #fffcfd;
+  --gold: #c09346;          /* champagne gold */
+  --gold-soft: #e9cf98;
+  --cocoa: #4c1645;
+  --cocoa-900: #2b0b28;
+  --ink: #2a1a27;
+  --ink-2: #6e5869;
+  --line: rgba(163, 56, 143, .14);
+  --shadow: 0 30px 60px -28px rgba(163, 56, 143, .38);
+  --shadow-sm: 0 14px 30px -16px rgba(163, 56, 143, .32);
+  --grad: linear-gradient(120deg, var(--plum) 0%, var(--orchid) 55%, var(--rose) 100%);
+}
+
+/* 1. Lift the haze: no paper grain, luminous background */
+html.v2 .grain { display: none; }
+html.v2 body { background: var(--ivory); }
+html.v2 body::before {
+  content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 85% 8%, rgba(249, 211, 196, .55), transparent 60%),
+    radial-gradient(34vmax 34vmax at 8% 40%, rgba(233, 143, 181, .20), transparent 60%),
+    radial-gradient(40vmax 40vmax at 90% 85%, rgba(194, 84, 168, .12), transparent 60%);
+  animation: v2drift 28s ease-in-out infinite alternate;
+}
+@keyframes v2drift { to { transform: translate3d(-3vmax, 2vmax, 0) rotate(4deg); } }
+
+/* 2. Calligraphy accents (Nastaliq) */
+html.v2 .hero__title em,
+html.v2 .h2 em,
+html.v2 .manifesto blockquote em,
+html.v2 .svchero h1 small,
+html.v2 .feature h2 em {
+  font-family: "Nastaliq", var(--fa);
+  font-weight: 600;
+  font-size: 1.12em;
+  line-height: 1;
+  display: inline-block;
+  padding: .28em .4em .32em;
+  margin: -.28em -.3em -.32em;
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+html.v2 .hero__title .line { padding-bottom: .22em; margin-bottom: -.12em; }
+html.v2 .brand__text b { font-family: "Nastaliq", var(--fa); font-weight: 600; font-size: 1.12rem; line-height: 1.6; color: var(--plum); }
+html.v2 .banner h2,
+html.v2 .pagehero h1 { font-family: "Nastaliq", var(--fa); font-weight: 600; line-height: 1.9; letter-spacing: 0; }
+html.v2 .pagehero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); }
+html.v2 .manifesto blockquote p { color: var(--plum-900); }
+html.v2 .footer__brand h3 { font-family: "Nastaliq", var(--fa); font-weight: 600; font-size: 1.6rem; line-height: 1.9; }
+
+/* 3. Livelier buttons */
+html.v2 .btn--plum { background: var(--grad); background-size: 160% 100%; transition: background-position .8s var(--ease), transform .5s var(--ease), box-shadow .5s var(--ease); }
+html.v2 .btn--plum:hover { background-position: 100% 0; box-shadow: 0 16px 34px -12px rgba(194, 84, 168, .6); }
+html.v2 .btn--gold { --bg: #c59a4d; background: linear-gradient(120deg, #b8893e, #d9b46b 60%, #c59a4d); }
+html.v2 .eyebrow { color: var(--orchid); }
+html.v2 .eyebrow svg { color: var(--gold); }
+html.v2 .h2::before { background: var(--grad); }
+
+/* 4. Hero — pearl & blush with a soft glow */
+html.v2 .hero__card {
+  background:
+    radial-gradient(90% 80% at 0% 100%, rgba(194, 84, 168, .16), transparent 55%),
+    radial-gradient(70% 70% at 100% 0%, rgba(249, 211, 196, .85), transparent 60%),
+    radial-gradient(60% 60% at 60% 60%, #fff, transparent 70%),
+    var(--cream);
+  box-shadow: 0 40px 80px -50px rgba(163, 56, 143, .45), inset 0 0 0 1px rgba(255, 255, 255, .9);
+}
+html.v2 .hero__title { color: var(--plum-900); }
+html.v2 .arch { background: linear-gradient(160deg, var(--rose), var(--orchid) 40%, var(--plum-900)); box-shadow: 0 40px 70px -30px rgba(163, 56, 143, .55), inset 0 0 0 10px rgba(255,255,255,.08); }
+html.v2 .arch::after { background: linear-gradient(180deg, transparent 50%, rgba(59, 16, 54, .82)); }
+html.v2 .arch__photo { filter: saturate(1.08) brightness(1.04); }
+html.v2 .stamp { box-shadow: 0 14px 30px -12px rgba(163, 56, 143, .45); }
+html.v2 .chip { background: rgba(255, 255, 255, .82); }
+
+/* 5. Brown → aubergine & orchid */
+html.v2 .banner { background: radial-gradient(70% 140% at 50% 0%, var(--orchid), var(--plum) 40%, var(--plum-900)); }
+html.v2 .banner::before { background: radial-gradient(45% 70% at 50% 45%, rgba(249, 211, 196, .25), transparent 70%); }
+html.v2 .banner__bg { color: rgba(233, 207, 152, .55); }
+html.v2 .footer { background: linear-gradient(180deg, var(--plum-900), #24081f); }
+html.v2 .footer::before { background: radial-gradient(70% 120% at 50% -20%, rgba(194, 84, 168, .35), transparent 60%); }
+html.v2 .pagehero__card { background: radial-gradient(70% 130% at 50% 0%, var(--rose), var(--orchid) 35%, var(--plum) 60%, var(--plum-900)); }
+html.v2 .side__card--plum { background: radial-gradient(120% 100% at 100% 0%, var(--rose), var(--orchid) 35%, var(--plum) 65%, var(--plum-900)); }
+html.v2 .card::before { background: radial-gradient(130% 100% at 100% 0%, var(--rose), var(--orchid) 40%, var(--plum) 70%, var(--plum-900)); }
+html.v2 .topbar { background: var(--grad); }
+
+/* 6. Sections: brighter, airier surfaces */
+html.v2 .services { background: linear-gradient(var(--ivory), var(--cream) 30%, #fff 70%, var(--ivory)); }
+html.v2 .card, html.v2 .scard a, html.v2 .pcard__link, html.v2 .side__card:not(.side__card--plum), html.v2 .acc details { background: rgba(255, 255, 255, .9); border-color: rgba(233, 143, 181, .25); }
+html.v2 .card__icon { background: linear-gradient(135deg, var(--plum-50), var(--cream)); color: var(--plum); }
+html.v2 .marquee { background: transparent; }
+html.v2 .marquee span:nth-of-type(odd) { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.v2 .faq { background: linear-gradient(var(--ivory), var(--cream)); }
+html.v2 .contact { background: linear-gradient(var(--cream), var(--ivory)); }
+html.v2 .contact__card { background: radial-gradient(120% 100% at 100% 0%, #fde8f3, #fff 60%); }
+html.v2 .insta__in, html.v2 .more__card { background: linear-gradient(135deg, var(--plum-50), #fff 60%, var(--cream)); }
+html.v2 .materials__grid, html.v2 .ctaband { background: linear-gradient(135deg, #fff, var(--cream)); }
+html.v2 .testi, html.v2 .manifesto { background: radial-gradient(60% 80% at 50% 50%, #fde8f3, transparent 75%); }
+html.v2 .reels { background: radial-gradient(70% 70% at 50% 50%, #fde8f3, transparent 70%); }
+html.v2 .svchero__card { background: radial-gradient(90% 80% at 0% 100%, rgba(194, 84, 168, .14), transparent 55%), radial-gradient(70% 70% at 100% 0%, rgba(249, 211, 196, .85), transparent 60%), var(--cream); }
+html.v2 .art { filter: saturate(1.25) brightness(1.03); }
+html.v2 .quote { box-shadow: 0 16px 34px -22px rgba(163, 56, 143, .45); }
+
+/* 7. Photos a touch brighter */
+html.v2 .about__frame img, html.v2 .film img, html.v2 .scard__img img, html.v2 .gal__item img, html.v2 .svchero__arch img, html.v2 .brands__img img { filter: saturate(1.06) brightness(1.03); }
+
+/* 8. Loader & cursor */
+html.v2 .loader__panel { background: radial-gradient(80% 80% at 50% 40%, var(--rose), var(--orchid) 35%, var(--plum) 60%, var(--plum-900)); }
+html.v2 .cursor { border-color: rgba(194, 84, 168, .6); }
+html.v2 .fab { background: var(--grad); }
+
+/* ---------- Compare switch (shown only to people who opened a ?theme= link) ---------- */
+.themeswitch {
+  position: fixed; z-index: 90; bottom: 22px; right: 22px; display: flex; gap: 4px; padding: 5px;
+  border-radius: 999px; background: rgba(255, 255, 255, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 30px -14px rgba(58, 26, 52, .45); border: 1px solid rgba(142, 63, 126, .15); font: 600 .82rem "Vazirmatn", sans-serif;
+}
+.themeswitch button { border: 0; cursor: pointer; padding: 8px 16px; border-radius: 999px; background: transparent; color: #6f6169; font: inherit; transition: all .3s; }
+.themeswitch button.is-on { background: #8e3f7e; color: #fff; }
+html.v2 .themeswitch button.is-on { background: var(--grad); }
+@media (max-width: 560px) { .themeswitch { bottom: 90px; right: 50%; transform: translateX(50%); } }
