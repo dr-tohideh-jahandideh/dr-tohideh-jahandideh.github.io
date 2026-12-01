@@ -166,22 +166,6 @@
     v.addEventListener('ended', () => { r.classList.remove('is-playing'); v.controls = false; });
   });
 
-  // Theme compare switch (only for people who opened a ?theme= link)
-  try {
-    if (localStorage.getItem('themeCompare')) {
-      const sw = document.createElement('div');
-      sw.className = 'themeswitch'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'مقایسهٔ طرح');
-      sw.innerHTML = '<button data-t="v1">طرح فعلی</button><button data-t="v2">طرح جدید ✦</button>';
-      const sync = () => $$('button', sw).forEach(b => b.classList.toggle('is-on', (localStorage.getItem('theme') || 'v1') === b.dataset.t));
-      sw.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        localStorage.setItem('theme', b.dataset.t);
-        document.documentElement.classList.toggle('v2', b.dataset.t === 'v2'); sync();
-      });
-      document.body.appendChild(sw); sync();
-    }
-  } catch (e) {}
-
   // Blog category filter
   const fbtns = $$('.filters button');
   fbtns.forEach(b => b.addEventListener('click', () => {

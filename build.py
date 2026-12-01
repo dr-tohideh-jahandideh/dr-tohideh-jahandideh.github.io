@@ -104,13 +104,13 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
     ld = f'\n  <script type="application/ld+json">{jsonld}</script>' if jsonld else ""
     pre = f' data-preselect="{esc(preselect)}"' if preselect else ""
     return f"""<!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}" />
-  <meta name="theme-color" content="#8e3f7e" />
+  <meta name="theme-color" content="#a3388f" />
   <link rel="canonical" href="{url}" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fa_IR" />
@@ -124,7 +124,6 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>
-  <script>(function(){{try{{var q=new URLSearchParams(location.search).get('theme');if(q){{localStorage.setItem('theme',q);localStorage.setItem('themeCompare','1');}}if(localStorage.getItem('theme')==='v2')document.documentElement.classList.add('v2');}}catch(e){{}}}})();</script>
   <link rel="preload" href="/assets/fonts/Vazirmatn-arabic-normal-200-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts/fonts.css" />
   <link rel="stylesheet" href="/styles.css" />
