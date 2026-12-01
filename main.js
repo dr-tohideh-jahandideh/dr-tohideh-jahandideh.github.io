@@ -68,6 +68,16 @@
   $$('svg').filter(s => s.querySelector('use[href="#lily"], use[href="#sprig"]')).forEach(s => io.observe(s));
   $$('.about__media').forEach(el => io.observe(el));
 
+  // Testimonial strips: the HTML lists each quote once (clean for search engines and AI);
+  // clone the set here so the loop scrolls seamlessly. Clones are hidden from screen readers.
+  $$('.testi__track').forEach(track => {
+    [...track.children].forEach(fig => {
+      const c = fig.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      track.appendChild(c);
+    });
+  });
+
   // Count-up stats
   const counter = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
