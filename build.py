@@ -15,7 +15,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-SITE = "https://dr-tohideh-jahandideh.github.io"
+SITE = "https://jahandideh.beauty"
 GA_ID = "G-L8PK5F0Y2D"
 FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",

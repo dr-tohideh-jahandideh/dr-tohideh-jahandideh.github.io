@@ -6,7 +6,7 @@
 <p align="center"><em>Dr. Tohideh Jahandideh · Skin &amp; Beauty Clinic · Tehran</em></p>
 
 <p align="center">
-  <a href="https://dr-tohideh-jahandideh.github.io/"><b>🌸 dr-tohideh-jahandideh.github.io</b></a>
+  <a href="https://jahandideh.beauty/"><b>🌸 jahandideh.beauty</b></a>
   &nbsp;·&nbsp;
   <a href="https://www.instagram.com/dr.tohideh.jahandideh/">Instagram</a>
   &nbsp;·&nbsp;
