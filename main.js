@@ -135,6 +135,16 @@
   // Service "book" links preselect the service in the form
   $$('[data-service]').forEach(a => a.addEventListener('click', () => { $('#fService').value = a.dataset.service; }));
 
+  // Analytics: count contact intents (WhatsApp, phone, Instagram)
+  const track = (name, params) => typeof gtag === 'function' && gtag('event', name, params);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a) return;
+    const h = a.getAttribute('href');
+    if (h.includes('wa.me')) track('contact_whatsapp', { link_url: h });
+    else if (h.startsWith('tel:')) track('contact_phone', { link_url: h });
+    else if (h.includes('instagram.com')) track('visit_instagram', { link_url: h });
+  });
+
   // Booking form → WhatsApp
   const form = $('#bookForm'), note = $('#formNote');
   form.addEventListener('submit', e => {
@@ -151,6 +161,7 @@
       `خدمت مورد نظر: ${form.service.value}`,
       form.message.value.trim() && `پیام: ${form.message.value.trim()}`
     ].filter(Boolean).join('\n');
+    track('generate_lead', { service: form.service.value });
     window.open(`https://wa.me/989304990600?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     note.textContent = 'در حال انتقال به واتساپ… ممنون از اعتماد شما 💜';
     form.reset();
