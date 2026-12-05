@@ -4,6 +4,9 @@
   const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Time-limited offers (e.g. Yalda) carry data-until; remove them once that moment has passed
+  $$('[data-until]').forEach(el => { if (Date.now() > Date.parse(el.dataset.until)) el.remove(); });
+
   // Intro: curtain lifts, then the hero title rises
   const loader = $('#loader');
   if (!loader) document.body.classList.add('is-loaded');

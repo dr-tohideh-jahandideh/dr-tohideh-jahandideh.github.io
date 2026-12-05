@@ -888,3 +888,44 @@ svg { width: 1em; height: 1em; }
 .more__list li:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
 .more__list svg { width: 11px; height: 11px; color: var(--gold); }
 @media (max-width: 900px) { .more__card { grid-template-columns: 1fr; } }
+
+/* ============ Offers: Yalda strip + offer cards ============ */
+.offerbar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 16px; font-size: .9rem; color: #fff; text-align: center;
+  background: linear-gradient(90deg, #5e1028, #9b1f3f 45%, var(--plum)); }
+.offerbar svg { width: 14px; height: 14px; color: var(--gold-soft); flex: none; }
+.offerbar b { color: var(--gold-soft); }
+.offerbar em { font-style: normal; opacity: .85; }
+.offerbar i { font-style: normal; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.16); white-space: nowrap; transition: background .3s; }
+.offerbar:hover i { background: rgba(255,255,255,.3); }
+@media (max-width: 640px) { .offerbar { font-size: .8rem; } .offerbar em { display: none; } }
+
+.offers { padding-bottom: clamp(30px, 5vw, 60px); }
+.offers__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(18px, 2.4vw, 28px); margin-top: 44px; }
+.ocard { position: relative; overflow: hidden; border-radius: 28px; padding: clamp(28px, 4vw, 46px); display: flex; flex-direction: column; gap: 14px; }
+.ocard h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 800; }
+.ocard > p { line-height: 2; max-width: 46ch; }
+.ocard__art { position: absolute; width: 190px; height: 210px; left: -26px; bottom: -30px; opacity: .5; pointer-events: none; transform: rotate(-12deg); }
+.ocard__tag { align-self: flex-start; font-size: .85rem; font-weight: 700; padding: 5px 14px; border-radius: 999px; }
+.ocard__pct { display: flex; align-items: baseline; gap: 12px; }
+.ocard__pct b { font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 800; line-height: 1; }
+.ocard__pct span { font-size: 1.05rem; font-weight: 600; }
+.ocard__dates { display: flex; flex-wrap: wrap; gap: 10px; }
+.ocard__dates li { display: flex; flex-direction: column; padding: 10px 16px; border-radius: 16px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); }
+.ocard__dates small { font-size: .78rem; opacity: .8; }
+.ocard__dates b { font-size: .98rem; }
+.ocard__steps { display: grid; gap: 10px; counter-reset: s; }
+.ocard__steps li { display: flex; align-items: center; gap: 12px; }
+.ocard__steps span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; font-weight: 800; font-size: .9rem; background: var(--plum); color: #fff; }
+.ocard__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 10px; position: relative; z-index: 1; }
+
+.ocard--yalda { color: #fff; background: radial-gradient(120% 90% at 85% 0%, #c0395a, #8c1a3a 45%, #4a0d22); box-shadow: 0 30px 60px -30px rgba(94,16,40,.6); }
+.ocard--yalda .ocard__art { color: var(--gold-soft); }
+.ocard--yalda .ocard__tag { background: rgba(217,184,120,.22); color: var(--gold-soft); }
+.ocard--yalda .ocard__pct b { color: var(--gold-soft); }
+.ocard--yalda > p { color: rgba(255,255,255,.86); }
+
+.ocard--ref { background: linear-gradient(160deg, var(--plum-50), var(--cream)); border: 1px solid rgba(142,63,126,.15); color: var(--plum-900); }
+.ocard--ref .ocard__art { color: var(--gold); opacity: .35; }
+.ocard--ref .ocard__tag { background: rgba(142,63,126,.1); color: var(--plum); }
+.ocard--ref .ocard__pct b { color: var(--plum); }
+.ocard--ref > p, .ocard--ref .ocard__steps { color: var(--cocoa-900); }

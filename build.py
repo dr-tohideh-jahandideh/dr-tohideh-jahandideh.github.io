@@ -154,6 +154,7 @@ TOPBAR = between(INDEX, '<div class="topbar">', "</div>\n</div>")
 HEADER = between(INDEX, '<header class="nav" id="nav">', "</header>")
 CONTACT = between(INDEX, '<section class="contact section" id="contact">', "</section>")
 FOOTER = between(INDEX, '<footer class="footer">', "</footer>")
+OFFERBAR = between(INDEX, "<!-- OFFERBAR:START -->", "<!-- OFFERBAR:END -->") if "<!-- OFFERBAR:START -->" in INDEX else ""
 FAB = between(INDEX, '<a href="https://wa.me/989304990600" target="_blank" rel="noopener" class="fab"', "</a>")
 
 
@@ -238,6 +239,7 @@ def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt
 {SYMBOLS}
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
+{localize_anchors(OFFERBAR)}
 {TOPBAR}
 {header_for(active)}
 <main id="top">
@@ -746,6 +748,10 @@ def build_llms():
         "- ساعت کاری: ۱۰ صبح تا ۷ عصر",
         "- اینستاگرام: https://www.instagram.com/dr.tohideh.jahandideh/",
         f"- وب‌سایت: {SITE}/",
+        "",
+        "## پیشنهادهای ویژه (Offers)",
+        "- جشن یلدا: ۱۰٪ تخفیف همهٔ خدمات برای رزرو تا شب یلدا (۳۰ آذر ۱۴۰۵ / 21 Dec 2026)، با اعتبار استفاده تا ۳۰ دی ۱۴۰۵ (20 Jan 2027).",
+        "- برنامهٔ معرفی دوستان: مراجعینی که در کلینیک خدمتی دریافت کرده‌اند، با معرفی هر مراجع جدید ۱۰٪ تخفیف برای خدمت بعدی خود می‌گیرند.",
         "",
         "## خدمات (Services)",
     ]
