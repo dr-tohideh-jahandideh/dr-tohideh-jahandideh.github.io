@@ -74,6 +74,79 @@ def plain(html_text):
     return re.sub(r"<[^>]+>", "", html_text)
 
 
+def image_size(path):
+    """Width and height of a PNG or WebP file, read from its header (no dependencies)."""
+    b = path.read_bytes()[:64]
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        kind = b[12:16]
+        if kind == b"VP8X":
+            return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+        if kind == b"VP8 ":
+            return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+        if kind == b"VP8L":
+            bits = int.from_bytes(b[21:25], "little")
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if b[:2] == b"\xff\xd8":
+        return None
+    return None
+
+
+_SIZES = {}
+
+
+def add_dims(html_text):
+    """Give every local <img> its width/height, so the browser reserves space before it loads (less layout shift)."""
+    def fix(m):
+        tag = m.group(0)
+        if " width=" in tag:
+            return tag
+        src = re.search(r'src="/?(assets/[^"?]+)', tag)
+        if not src:
+            return tag
+        f = ROOT / src.group(1)
+        if f not in _SIZES:
+            _SIZES[f] = image_size(f) if f.exists() else None
+        if not _SIZES[f]:
+            return tag
+        w, h = _SIZES[f]
+        return tag.replace("<img ", f'<img width="{w}" height="{h}" ', 1)
+    return re.sub(r"<img\b[^>]*>", fix, html_text)
+
+
+OG_W, OG_H = 1200, 630
+
+
+def og_image(src, name):
+    """A 1200x630 JPEG share card (the size WhatsApp, Telegram and Google prefer), made once from a site photo.
+    Needs Pillow; without it the original photo is used."""
+    out = ROOT / "assets/og" / f"{name}.jpg"
+    if out.exists():
+        return "/" + out.relative_to(ROOT).as_posix()
+    try:
+        from PIL import Image, ImageFilter, ImageEnhance
+    except ImportError:
+        return "/" + src
+    im = Image.open(ROOT / src).convert("RGB")
+    bg = im.copy()
+    scale = max(OG_W / bg.width, OG_H / bg.height)
+    bg = bg.resize((round(bg.width * scale), round(bg.height * scale)), Image.LANCZOS)
+    left, top = (bg.width - OG_W) // 2, (bg.height - OG_H) // 2
+    bg = bg.crop((left, top, left + OG_W, top + OG_H)).filter(ImageFilter.GaussianBlur(28))
+    bg = ImageEnhance.Brightness(bg).enhance(0.72)
+    tint = Image.new("RGB", (OG_W, OG_H), (94, 30, 82))
+    bg = Image.blend(bg, tint, 0.35)
+    fg_scale = OG_H / im.height
+    fg = im.resize((round(im.width * fg_scale), OG_H), Image.LANCZOS)
+    if fg.width > OG_W:
+        fg = fg.crop(((fg.width - OG_W) // 2, 0, (fg.width - OG_W) // 2 + OG_W, OG_H))
+    bg.paste(fg, ((OG_W - fg.width) // 2, 0))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    bg.save(out, "JPEG", quality=85, optimize=True, progressive=True)
+    return "/" + out.relative_to(ROOT).as_posix()
+
+
 # ---------------------------------------------------------------- shared shell from index.html
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 SYMBOLS = between(INDEX, '<svg width="0" height="0"', "</defs>\n</svg>")
@@ -99,7 +172,7 @@ def stamp(html_text):
     """Append ?v=<hash> to our CSS/JS links so browsers never serve a stale copy."""
     html_text = re.sub(r'(href|src)="(/?)(styles\.css|main\.js|assets/theme-v2\.css|assets/fonts/fonts\.css)(\?v=[0-9a-f]+)?"',
                        lambda m: f'{m.group(1)}="{m.group(2)}{m.group(3)}?v={VER}"', html_text)
-    return html_text
+    return add_dims(html_text)
 
 
 def localize_anchors(block):
@@ -117,9 +190,20 @@ def header_for(active):
     return h
 
 
-def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", preselect="", extra_head="", jsonld=None):
+def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt="", preselect="", extra_head="",
+         jsonld=None, trail=None, noindex=False):
     url = SITE + path
-    ld = f'\n  <script type="application/ld+json">{jsonld}</script>' if jsonld else ""
+    graph = list(jsonld or [])
+    if trail:
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": label, "item": SITE + (href or path)}
+            for i, (label, href) in enumerate(trail)]})
+    ld = ""
+    if graph:
+        ld = '\n  <script type="application/ld+json">' + _json({"@context": "https://schema.org", "@graph": graph}) + "</script>"
+    og_w, og_h = image_size(ROOT / og.lstrip("/")) if og.endswith((".png", ".webp")) else (OG_W, OG_H)
+    head_meta = ('  <meta name="robots" content="noindex, follow" />' if noindex
+                 else f'  <link rel="canonical" href="{url}" />')
     pre = f' data-preselect="{esc(preselect)}"' if preselect else ""
     return stamp(f"""<!doctype html>
 <html lang="fa" dir="rtl" class="v2">
@@ -129,15 +213,19 @@ def page(*, title, desc, path, body, active="", og_image="/assets/doctor.webp", 
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}" />
   <meta name="theme-color" content="#a3388f" />
-  <link rel="canonical" href="{url}" />
+{head_meta}
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fa_IR" />
   <meta property="og:url" content="{url}" />
   <meta property="og:site_name" content="Dr. Tohideh Jahandideh — Skin &amp; Beauty" />
   <meta property="og:title" content="{esc(title)}" />
   <meta property="og:description" content="{esc(desc)}" />
-  <meta property="og:image" content="{SITE}{og_image}" />
+  <meta property="og:image" content="{SITE}{og}" />
+  <meta property="og:image:width" content="{og_w}" />
+  <meta property="og:image:height" content="{og_h}" />
+  <meta property="og:image:alt" content="{esc(og_alt or title)}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="{SITE}{og}" />
   <link rel="icon" type="image/png" href="/assets/icon-512.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');(function(){{var done=0,ev=['scroll','pointerdown','keydown','touchstart'];function ga(){{if(done)return;done=1;ev.forEach(function(e){{removeEventListener(e,ga)}});var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id={GA_ID}';document.head.appendChild(s);}}ev.forEach(function(e){{addEventListener(e,ga,{{once:true,passive:true}})}});addEventListener('load',function(){{setTimeout(ga,4000)}});}})();</script>
@@ -304,7 +392,17 @@ def build_services_index():
     out.write_text(page(title="خدمات کلینیک زیبایی دکتر توحیده جهاندیده",
                         desc="ژل لب، تزریق ژل و زاویه‌سازی، فیلر، بوتاکس، مزوتراپی، مزوژل، رفع خط خنده و لیفت با نخ در کلینیک دکتر جهاندیده، بلوار اندرزگو تهران.",
                         path="/services/", body=body, active="/services/",
-                        og_image=f"/assets/services/{services[0]['cover']}.webp"), encoding="utf-8")
+                        og=og_image(f"assets/services/{services[0]['cover']}.webp", "services"),
+                        trail=[("خانه", "/"), ("خدمات ما", None)],
+                        jsonld=[collection("/services/", "خدمات کلینیک زیبایی دکتر توحیده جهاندیده",
+                                           [(x["title"], f"/services/{x['slug']}/") for x in services])]), encoding="utf-8")
+
+
+def collection(path, name, items):
+    return {"@type": "CollectionPage", "@id": SITE + path, "url": SITE + path, "name": name, "inLanguage": "fa-IR",
+            "isPartOf": {"@id": SITE + "/#website"},
+            "mainEntity": {"@type": "ItemList", "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": n, "url": SITE + u} for i, (n, u) in enumerate(items)]}}
 
 
 # ---------------------------------------------------------------- service page
@@ -422,13 +520,16 @@ def build_service(s, idx):
 {cta_band()}
 {related}
 <nav class="nextsvc wrap reveal"><a href="/services/{nxt['slug']}/"><small>خدمت بعدی</small><b>{esc(nxt['name'])}</b><svg><use href="#arrow"/></svg></a></nav>"""
-    jsonld = ('{"@context":"https://schema.org","@type":"Service","name":' + _json(s["title"]) +
-              ',"description":' + _json(s["lead"]) + ',"provider":{"@id":"' + SITE + '/#clinic"},"areaServed":"تهران","url":"' + SITE + f'/services/{s["slug"]}/"' + '}')
+    og = og_image(f"assets/services/{s['cover']}.webp", f"service-{s['slug']}")
+    jsonld = [{"@type": "Service", "name": s["title"], "serviceType": s["name"], "description": s["lead"],
+               "provider": {"@id": SITE + "/#clinic"}, "areaServed": {"@type": "City", "name": "تهران"},
+               "url": f"{SITE}/services/{s['slug']}/", "image": SITE + og}]
     out = ROOT / f"services/{s['slug']}/index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title=f"{s['title']} | کلینیک زیبایی دکتر توحیده جهاندیده", desc=s["lead"],
                         path=f"/services/{s['slug']}/", body=body, active="/services/",
-                        og_image=f"/assets/services/{s['cover']}.webp", preselect=s["name"], jsonld=jsonld), encoding="utf-8")
+                        og=og, og_alt=s["title"], preselect=s["name"], jsonld=jsonld,
+                        trail=[("خانه", "/"), ("خدمات ما", "/services/"), (s["name"], None)]), encoding="utf-8")
 
 
 def _json(s):
@@ -473,7 +574,10 @@ def build_blog_index():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title="مجلهٔ زیبایی | بلاگ کلینیک دکتر توحیده جهاندیده",
                         desc="مقالات آموزشی دربارهٔ ژل لب، فیلر، بوتاکس، مزوتراپی، مزوژل و مراقبت از پوست و مو، از کلینیک زیبایی دکتر توحیده جهاندیده.",
-                        path="/blog/", body=body, active="/blog/"), encoding="utf-8")
+                        path="/blog/", body=body, active="/blog/", og=og_image("assets/doctor.webp", "blog"),
+                        trail=[("خانه", "/"), ("بلاگ", None)],
+                        jsonld=[collection("/blog/", "مجلهٔ زیبایی کلینیک دکتر توحیده جهاندیده",
+                                           [(x["title"], f"/blog/{x['slug']}/") for x in posts])]), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- blog post
@@ -551,15 +655,45 @@ def build_post(p, idx):
     <div class="pcards">{''.join(post_card(q) for q in more)}</div>
   </div>
 </section>"""
-    jsonld = ('{"@context":"https://schema.org","@type":"BlogPosting","headline":' + _json(p["title"]) +
-              ',"description":' + _json(p["excerpt"]) + f',"datePublished":"{p["date"]}","inLanguage":"fa",' +
-              '"author":{"@type":"Person","name":"دکتر توحیده جهاندیده"},"publisher":{"@id":"' + SITE + '/#clinic"},' +
-              f'"mainEntityOfPage":"{SITE}/blog/{p["slug"]}/","image":"{SITE}/assets/doctor.webp"' + "}")
+    og = og_image(f"assets/services/{svc['cover']}.webp" if svc else "assets/doctor.webp", f"blog-{p['slug']}")
+    jsonld = [{"@type": "BlogPosting", "headline": p["title"], "description": p["excerpt"],
+               "datePublished": p["date"], "dateModified": p.get("updated", p["date"]), "inLanguage": "fa-IR",
+               "author": {"@type": "Person", "@id": SITE + "/#doctor", "name": "دکتر توحیده جهاندیده",
+                          "url": SITE + "/#about", "jobTitle": "متخصص زیبایی، پوست و مو"},
+               "publisher": {"@id": SITE + "/#clinic"}, "isPartOf": {"@id": SITE + "/#website"},
+               "mainEntityOfPage": f"{SITE}/blog/{p['slug']}/", "image": SITE + og}]
+    if svc:
+        jsonld[0]["about"] = {"@type": "Thing", "name": svc["name"], "url": f"{SITE}/services/{svc['slug']}/"}
     out = ROOT / f"blog/{p['slug']}/index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title=f"{p['title']} | دکتر توحیده جهاندیده", desc=p["excerpt"],
-                        path=f"/blog/{p['slug']}/", body=body, active="/blog/",
-                        preselect=svc["name"] if svc else "", jsonld=jsonld), encoding="utf-8")
+                        path=f"/blog/{p['slug']}/", body=body, active="/blog/", og=og, og_alt=p["title"],
+                        preselect=svc["name"] if svc else "", jsonld=jsonld,
+                        trail=[("خانه", "/"), ("بلاگ", "/blog/"), (p["title"], None)]), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 404 page (GitHub Pages serves /404.html for any missing URL)
+def build_404():
+    cards = "\n".join(svc_card(x, i) for i, x in enumerate(services))
+    body = f"""{banner('صفحه پیدا نشد', 'صفحه‌ای که دنبالش بودید جابه‌جا شده یا دیگر وجود ندارد. از خدمات و مقالات زیر دیدن کنید، یا با ما در تماس باشید.', '۴۰۴')}
+<section class="section svcgrid">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="eyebrow reveal"><svg><use href="#spark"/></svg> شاید دنبال این‌ها بودید</span>
+        <h2 class="h2 reveal">خدمات <em>کلینیک</em></h2>
+      </div>
+      {btn('صفحهٔ اصلی', '/', 'plum')}
+    </div>
+    <div class="scards">
+{cards}
+    </div>
+  </div>
+</section>
+{cta_band()}"""
+    (ROOT / "404.html").write_text(page(title="صفحه پیدا نشد | کلینیک زیبایی دکتر توحیده جهاندیده",
+                                        desc="این صفحه پیدا نشد. خدمات و مقالات کلینیک زیبایی دکتر توحیده جهاندیده را ببینید.",
+                                        path="/404.html", body=body, noindex=True), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- home page "latest articles" block
@@ -623,6 +757,7 @@ def build_llms():
 
 
 if __name__ == "__main__":
+    og_image("assets/doctor.webp", "home")
     refresh_home()
     build_services_index()
     for i, s in enumerate(services):
@@ -630,6 +765,7 @@ if __name__ == "__main__":
     build_blog_index()
     for i, p in enumerate(posts):
         build_post(p, i)
+    build_404()
     build_sitemap()
     build_llms()
     print(f"built: services index + {len(services)} services, blog index + {len(posts)} posts, sitemap")
