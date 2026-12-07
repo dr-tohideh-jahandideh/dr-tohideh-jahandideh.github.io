@@ -192,7 +192,7 @@ def header_for(active):
 
 
 def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt="", preselect="", extra_head="",
-         jsonld=None, trail=None, noindex=False):
+         jsonld=None, trail=None, noindex=False, published=""):
     url = SITE + path
     graph = list(jsonld or [])
     if trail:
@@ -205,6 +205,8 @@ def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt
     og_w, og_h = image_size(ROOT / og.lstrip("/")) if og.endswith((".png", ".webp")) else (OG_W, OG_H)
     head_meta = ('  <meta name="robots" content="noindex, follow" />' if noindex
                  else f'  <link rel="canonical" href="{url}" />')
+    article_meta = (f'\n  <meta property="article:published_time" content="{published}" />'
+                    f'\n  <meta property="article:author" content="{SITE}/#about" />') if published else ""
     pre = f' data-preselect="{esc(preselect)}"' if preselect else ""
     return stamp(f"""<!doctype html>
 <html lang="fa" dir="rtl" class="v2">
@@ -215,7 +217,7 @@ def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt
   <meta name="description" content="{esc(desc)}" />
   <meta name="theme-color" content="#a3388f" />
 {head_meta}
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="{"article" if published else "website"}" />
   <meta property="og:locale" content="fa_IR" />
   <meta property="og:url" content="{url}" />
   <meta property="og:site_name" content="Dr. Tohideh Jahandideh — Skin &amp; Beauty" />
@@ -226,7 +228,7 @@ def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt
   <meta property="og:image:height" content="{og_h}" />
   <meta property="og:image:alt" content="{esc(og_alt or title)}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="{SITE}{og}" />
+  <meta name="twitter:image" content="{SITE}{og}" />{article_meta}
   <link rel="icon" type="image/png" href="/assets/icon-512.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');(function(){{var done=0,ev=['scroll','pointerdown','keydown','touchstart'];function ga(){{if(done)return;done=1;ev.forEach(function(e){{removeEventListener(e,ga)}});var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id={GA_ID}';document.head.appendChild(s);}}ev.forEach(function(e){{addEventListener(e,ga,{{once:true,passive:true}})}});addEventListener('load',function(){{setTimeout(ga,4000)}});}})();</script>
@@ -670,7 +672,7 @@ def build_post(p, idx):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title=f"{p['title']} | دکتر توحیده جهاندیده", desc=p["excerpt"],
                         path=f"/blog/{p['slug']}/", body=body, active="/blog/", og=og, og_alt=p["title"],
-                        preselect=svc["name"] if svc else "", jsonld=jsonld,
+                        preselect=svc["name"] if svc else "", jsonld=jsonld, published=jsonld[0]["datePublished"],
                         trail=[("خانه", "/"), ("بلاگ", "/blog/"), (p["title"], None)]), encoding="utf-8")
 
 
