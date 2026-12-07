@@ -686,7 +686,9 @@ def build_post(p, idx):
     jsonld = [{"@type": "BlogPosting", "headline": p["title"], "description": p["excerpt"],
                "datePublished": p["date"], "dateModified": p.get("updated", p["date"]), "inLanguage": "fa-IR",
                "author": {"@type": "Person", "@id": SITE + "/#doctor", "name": "دکتر توحیده جهاندیده",
-                          "url": SITE + "/#about", "jobTitle": "متخصص زیبایی، پوست و مو"},
+                          "url": SITE + "/#about", "jobTitle": "متخصص زیبایی، پوست و مو",
+                          "identifier": {"@type": "PropertyValue", "propertyID": "Medical Council of Iran (IRIMC) number",
+                                         "name": "شماره نظام پزشکی", "value": "157512"}},
                "publisher": {"@id": SITE + "/#clinic"}, "isPartOf": {"@id": SITE + "/#website"},
                "mainEntityOfPage": f"{SITE}/blog/{p['slug']}/", "image": SITE + og}]
     if svc:
@@ -772,6 +774,7 @@ def build_llms():
         "- آدرس: تهران، بلوار اندرزگو، کوچه حبیب‌الله چیذری، پلاک ۱۶",
         "- تلفن و واتساپ: 0930 499 0600 (+98 930 499 0600)",
         "- ساعت کاری: ۱۰ صبح تا ۷ عصر",
+        "- شماره نظام پزشکی دکتر توحیده جهاندیده (IRIMC No.): ۱۵۷۵۱۲ (157512)",
         "- اینستاگرام: https://www.instagram.com/dr.tohideh.jahandideh/",
         f"- وب‌سایت: {SITE}/",
         "",

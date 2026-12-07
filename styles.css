@@ -268,6 +268,7 @@ svg { width: 1em; height: 1em; }
 .about__lily { position: absolute; width: 150px; height: 195px; color: var(--gold-soft); top: -40px; inset-inline-start: -60px; transform: rotate(-25deg); }
 .about__copy > p { color: var(--ink-2); margin: 22px 0 8px; }
 .about__copy > p b { color: var(--plum); }
+.about__copy > p.about__cred { margin: 0 0 8px; font-size: .9em; color: var(--ink-2); opacity: .85; }
 .pillars { list-style: none; padding: 0; margin: 26px 0 36px; display: grid; gap: 6px; }
 .pillars li { display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px dashed var(--line); }
 .pillars__n { font: italic 500 1.6rem/1 var(--la); color: var(--gold); min-width: 34px; padding-top: 4px; }
