@@ -929,3 +929,8 @@ svg { width: 1em; height: 1em; }
 .ocard--ref .ocard__tag { background: rgba(142,63,126,.1); color: var(--plum); }
 .ocard--ref .ocard__pct b { color: var(--plum); }
 .ocard--ref > p, .ocard--ref .ocard__steps { color: var(--cocoa-900); }
+
+/* FAQ accordion inside service and blog articles */
+.prose .acc--prose { margin: 14px 0 8px; gap: 10px; }
+.prose .acc--prose summary { padding: 16px 20px; font-size: 1rem; }
+.prose .acc--prose details p { padding: 0 20px 18px; margin: 0; }

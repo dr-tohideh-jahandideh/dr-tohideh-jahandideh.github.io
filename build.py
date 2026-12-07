@@ -295,6 +295,29 @@ posts = [parse(p) for p in (ROOT / "content/blog").glob("*.html")]
 posts.sort(key=lambda p: p["date"], reverse=True)
 svc_by = {s["slug"]: s for s in services}
 post_by = {p["slug"]: p for p in posts}
+
+
+def faq_block(item):
+    """Turn <dl class="qa"><dt>question</dt><dd>answer</dd>...</dl> in a body into an accordion,
+    and keep the pairs in item["faq"] for FAQPage structured data."""
+    item["faq"] = []
+
+    def to_acc(m):
+        pairs = re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", m.group(1), re.S)
+        item["faq"] += [(plain(q).strip(), plain(a).strip()) for q, a in pairs]
+        return '<div class="acc acc--prose">' + "".join(
+            f"<details><summary>{q.strip()}<i></i></summary><p>{a.strip()}</p></details>" for q, a in pairs) + "</div>"
+    item["body"] = re.sub(r'<dl class="qa">(.*?)</dl>', to_acc, item["body"], flags=re.S)
+
+
+def faq_ld(item):
+    return [{"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in item["faq"]]}] \
+        if item.get("faq") else []
+
+
+for item in services + posts:
+    faq_block(item)
 for p in posts:
     words = len(plain(p["body"]).split())
     p["read"] = max(2, math.ceil(words / 180))
@@ -527,7 +550,7 @@ def build_service(s, idx):
     og = og_image(f"assets/services/{s['cover']}.webp", f"service-{s['slug']}")
     jsonld = [{"@type": "Service", "name": s["title"], "serviceType": s["name"], "description": s["lead"],
                "provider": {"@id": SITE + "/#clinic"}, "areaServed": {"@type": "City", "name": "تهران"},
-               "url": f"{SITE}/services/{s['slug']}/", "image": SITE + og}]
+               "url": f"{SITE}/services/{s['slug']}/", "image": SITE + og}] + faq_ld(s)
     out = ROOT / f"services/{s['slug']}/index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title=f"{s['title']} | کلینیک زیبایی دکتر توحیده جهاندیده", desc=s["lead"],
@@ -668,6 +691,7 @@ def build_post(p, idx):
                "mainEntityOfPage": f"{SITE}/blog/{p['slug']}/", "image": SITE + og}]
     if svc:
         jsonld[0]["about"] = {"@type": "Thing", "name": svc["name"], "url": f"{SITE}/services/{svc['slug']}/"}
+    jsonld += faq_ld(p)
     out = ROOT / f"blog/{p['slug']}/index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title=f"{p['title']} | دکتر توحیده جهاندیده", desc=p["excerpt"],
@@ -728,7 +752,7 @@ def build_sitemap():
     today = date.today().isoformat()
     urls = [("/", today, "1.0"), ("/services/", today, "0.9"), ("/blog/", today, "0.8")]
     urls += [(f"/services/{s['slug']}/", today, "0.8") for s in services]
-    urls += [(f"/blog/{p['slug']}/", p["date"], "0.6") for p in posts]
+    urls += [(f"/blog/{p['slug']}/", p.get("updated", p["date"]), "0.6") for p in posts]
     body = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>\n" for u, d, pr in urls)
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n",
