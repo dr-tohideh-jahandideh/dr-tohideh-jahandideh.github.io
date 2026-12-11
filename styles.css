@@ -685,6 +685,8 @@ svg { width: 1em; height: 1em; }
 .prose h2 { font-size: clamp(1.3rem, 2.2vw, 1.65rem); color: var(--plum-900); margin: 36px 0 10px; position: relative; padding-inline-start: 16px; scroll-margin-top: 110px; }
 .prose h2::before { content: ""; position: absolute; inset-inline-start: 0; top: .35em; bottom: .35em; width: 3px; border-radius: 3px; background: linear-gradient(var(--gold), var(--plum)); }
 .prose p { margin: 0 0 14px; color: #4a3f46; }
+.prose h3 { font-size: 1.12rem; color: var(--plum-900); margin: 22px 0 6px; }
+.prose a { color: var(--plum); text-decoration: underline; text-decoration-color: rgba(142,63,126,.35); text-underline-offset: 4px; }
 .prose b { color: var(--plum-900); }
 .prose ul, .prose ol { margin: 0 0 18px; padding-inline-start: 0; list-style: none; display: grid; gap: 8px; }
 .prose ul li { position: relative; padding-inline-start: 26px; color: #4a3f46; }

@@ -292,7 +292,7 @@ def banner(title, sub, eyebrow):
 # ---------------------------------------------------------------- load content
 services = [parse(p) for p in sorted((ROOT / "content/services").glob("*.html"))]
 posts = [parse(p) for p in (ROOT / "content/blog").glob("*.html")]
-posts.sort(key=lambda p: p["date"], reverse=True)
+posts.sort(key=lambda p: (p["date"], -int(p.get("rank", 99))), reverse=True)  # same date: lower rank first
 svc_by = {s["slug"]: s for s in services}
 post_by = {p["slug"]: p for p in posts}
 
@@ -649,7 +649,7 @@ def build_post(p, idx):
       {body_html}
       <div class="post__foot">
         <p class="post__note">این مطلب جنبهٔ آموزشی دارد و جایگزین معاینه و مشاورهٔ پزشک نیست. برای انتخاب روش مناسب، با ما مشورت کنید.</p>
-        <p class="post__src">برگرفته از <a href="https://www.instagram.com/p/{p['source']}/" target="_blank" rel="noopener">پست اینستاگرام دکتر جهاندیده</a></p>
+        {f'<p class="post__src">برگرفته از <a href="https://www.instagram.com/p/{p["source"]}/" target="_blank" rel="noopener">پست اینستاگرام دکتر جهاندیده</a></p>' if p.get("source") else ""}
         <div class="post__share">
           <span>اشتراک‌گذاری:</span>
           <a href="https://wa.me/?text={esc(p['title'])}%20{SITE}/blog/{p['slug']}/" target="_blank" rel="noopener" aria-label="واتساپ"><svg><use href="#i-wa"/></svg></a>
