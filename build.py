@@ -650,7 +650,7 @@ def build_post(p, idx):
   <div class="posthero__meta reveal"><span class="chip-cat">{esc(p['category'])}</span><time datetime="{p['date']}">{jalali_str(p['date'])}</time><span>{fa(p['read'])} دقیقه مطالعه</span></div>
   <h1 class="reveal">{esc(p['title'])}</h1>
   <p class="posthero__lead reveal">{esc(p['excerpt'])}</p>
-  <div class="posthero__author reveal"><img src="/assets/doctor.webp" alt="" /><div><b>دکتر توحیده جهاندیده</b><small>متخصص زیبایی، پوست و مو</small></div></div>
+  <div class="posthero__author reveal"><img src="/assets/doctor.webp" alt="" /><div><b>دکتر توحیده جهاندیده</b><small>پزشک زیبایی، پوست و مو</small></div></div>
   <div class="reveal">{art(p, big=True)}</div>
 </header>
 <section class="section postwrap">
@@ -696,9 +696,10 @@ def build_post(p, idx):
     jsonld = [{"@type": "BlogPosting", "headline": p["title"], "description": p["excerpt"],
                "datePublished": p["date"], "dateModified": p.get("updated", p["date"]), "inLanguage": "fa-IR",
                "author": {"@type": "Person", "@id": SITE + "/#doctor", "name": "دکتر توحیده جهاندیده",
-                          "url": SITE + "/#about", "jobTitle": "متخصص زیبایی، پوست و مو",
+                          "url": SITE + "/#about", "jobTitle": "پزشک زیبایی، پوست و مو",
                           "identifier": {"@type": "PropertyValue", "propertyID": "Medical Council of Iran (IRIMC) number",
-                                         "name": "شماره نظام پزشکی", "value": "157512"}},
+                                         "name": "شماره نظام پزشکی", "value": "157512"},
+                          "description": "پزشک عمومی (دکترای حرفه‌ای پزشکی) با فعالیت در زیبایی پوست و مو"},
                "publisher": {"@id": SITE + "/#clinic"}, "isPartOf": {"@id": SITE + "/#website"},
                "mainEntityOfPage": f"{SITE}/blog/{p['slug']}/", "image": SITE + og}]
     if svc:
@@ -790,15 +791,16 @@ def build_llms(en_services, en_posts):
     lines = [
         "# کلینیک زیبایی دکتر توحیده جهاندیده (Dr. Tohideh Jahandideh Skin & Beauty Clinic)",
         "",
-        "> کلینیک زیبایی، پوست و مو به مدیریت دکتر توحیده جهاندیده، متخصص زیبایی، پوست و مو، در بلوار اندرزگوی تهران. "
+        "> کلینیک زیبایی، پوست و مو به مدیریت دکتر توحیده جهاندیده، پزشک زیبایی، پوست و مو، در بلوار اندرزگوی تهران. "
         "Aesthetic medicine clinic in Tehran (Andarzgoo Blvd) led by Dr. Tohideh Jahandideh: lip filler (incl. Russian lips), "
         "dermal fillers, Botox, mesotherapy, mesogel, smile-line correction, facial contouring and thread lifts, using original materials (Perfectha, Revofil).",
         "",
         "## اطلاعات تماس (Contact)",
-        "- آدرس: تهران، بلوار اندرزگو، کوچه حبیب‌الله چیذری، پلاک ۱۶",
+        "- آدرس: تهران، بلوار اندرزگو، کوچه حبیب‌الله چیذری، پلاک ۱۶، زنگ ۳",
+        "- نشانی قبلی مطب (Previous address): بلوار اندرزگو، نبش خیابان علوی، پلاک ۱، طبقهٔ هفتم، واحد ۴۰ — مطب به نشانی بالا منتقل شده است (the clinic has moved).",
         "- تلفن و واتساپ: 0930 499 0600 (+98 930 499 0600)",
         "- ساعت کاری: ۱۰ صبح تا ۷ عصر",
-        "- شماره نظام پزشکی دکتر توحیده جهاندیده (IRIMC No.): ۱۵۷۵۱۲ (157512)",
+        "- شماره نظام پزشکی دکتر توحیده جهاندیده (IRIMC No.): ۱۵۷۵۱۲ (157512)؛ پزشک عمومی (دکترای حرفه‌ای پزشکی) فعال در زیبایی پوست و مو (Doctor of Medicine, general practitioner, working in aesthetic medicine)",
         "- اینستاگرام: https://www.instagram.com/dr.tohideh.jahandideh/",
         f"- وب‌سایت: {SITE}/",
         "",

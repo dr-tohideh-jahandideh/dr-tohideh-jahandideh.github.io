@@ -17,7 +17,7 @@
 
 ## About
 
-The official website of **Dr. Tohideh Jahandideh's Skin & Beauty Clinic**, a specialist in beauty, skin and hair on Andarzgoo Blvd, Tehran.
+The official website of **Dr. Tohideh Jahandideh's Skin & Beauty Clinic**, led by Dr. Tohideh Jahandideh, a physician (MD, general practitioner) working in aesthetic medicine, on Andarzgoo Blvd, Tehran.
 
 The clinic offers gel injection, lip gel (natural and Russian styles), fillers, Botox, mesotherapy (skin and hair), mesogel, smile-line correction and thread lifting. It uses original materials only.
 

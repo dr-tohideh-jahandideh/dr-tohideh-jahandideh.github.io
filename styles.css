@@ -946,3 +946,6 @@ svg { width: 1em; height: 1em; }
 }
 .nav__lang:hover { background: var(--plum); color: #fff; }
 .nav__lang[lang="fa"] { font-size: .95rem; }
+
+/* Previous clinic address, under the current one */
+.contact__old { display: block; margin-top: 4px; font-style: normal; font-size: .8rem; line-height: 1.6; color: var(--ink-2); }

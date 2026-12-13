@@ -52,6 +52,7 @@ PHONE = '<span class="tel" dir="ltr">+98 930 499 0600</span>'
 WA = "https://wa.me/989304990600"
 IG = "https://www.instagram.com/dr.tohideh.jahandideh/"
 ADDRESS = "No. 16 (bell 3), Habibollah Chizari Alley, Andarzgoo Blvd, Tehran, Iran"
+OLD_ADDRESS = "corner of Alavi St, No. 1, 7th floor, unit 40, Andarzgoo Blvd"
 FA_NAMES = {"gel-injection": "تزریق ژل", "lip-gel": "ژل لب", "filler": "فیلر", "botox": "بوتاکس",
             "mesotherapy": "مزوتراپی", "mesogel": "مزوژل", "smile-lines": "رفع خط خنده", "thread-lift": "لیفت با نخ"}
 
@@ -120,7 +121,7 @@ def main(b):
         <p class="reveal">Fill in the form and your message opens straight in the clinic's WhatsApp. You can write in English; we reply as soon as we can.</p>
         <ul class="contact__list">
           <li class="reveal"><i><svg><use href="#i-phone"/></svg></i><div><small>Phone &amp; WhatsApp</small><a href="tel:+989304990600" dir="ltr" class="tel">+98 930 499 0600</a></div></li>
-          <li class="reveal"><i><svg><use href="#i-pin"/></svg></i><div><small>Address</small><span>{ADDRESS}</span></div></li>
+          <li class="reveal"><i><svg><use href="#i-pin"/></svg></i><div><small>Address</small><span>{ADDRESS}</span><em class="contact__old">Previous address: {OLD_ADDRESS}. The clinic has moved to the address above.</em></div></li>
           <li class="reveal"><i><svg><use href="#i-clock"/></svg></i><div><small>Opening hours</small><span>Every day, 10:00–19:00 (Tehran time)</span></div></li>
           <li class="reveal"><i><svg><use href="#i-insta"/></svg></i><div><small>Instagram</small><a href="{IG}" target="_blank" rel="noopener" dir="ltr">@dr.tohideh.jahandideh</a></div></li>
         </ul>
@@ -329,6 +330,9 @@ def main(b):
     doctor = {"@type": "Person", "@id": SITE + "/#doctor", "name": "Dr. Tohideh Jahandideh",
               "alternateName": "دکتر توحیده جهاندیده", "url": SITE + "/en/#about",
               "jobTitle": "Aesthetic medicine physician (skin, hair and beauty)", "image": SITE + "/assets/doctor.webp",
+              "description": "Doctor of Medicine (general practitioner) working in aesthetic medicine; IRIMC No. 157512.",
+              "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "Doctor of Medicine (MD), general practitioner",
+                                "recognizedBy": {"@type": "Organization", "name": "Medical Council of the Islamic Republic of Iran (IRIMC)"}},
               "identifier": {"@type": "PropertyValue", "propertyID": "Medical Council of Iran (IRIMC) number",
                              "name": "IRIMC No.", "value": "157512"},
               "sameAs": [IG]}
@@ -344,9 +348,9 @@ def main(b):
         ("Which products do you use?",
          "Only original, licensed products from reputable brands, including Perfectha (France) and Revofil (South Korea) hyaluronic-acid fillers. The sealed box is opened in front of you, and you can check its authenticity label before treatment."),
         ("Who performs the treatments?",
-         "Treatments are performed by Dr. Tohideh Jahandideh, a physician registered with the Medical Council of Iran (IRIMC No. 157512)."),
+         "Treatments are performed by Dr. Tohideh Jahandideh, a Doctor of Medicine (general practitioner) working in aesthetic medicine, registered with the Medical Council of Iran (IRIMC No. 157512)."),
         ("Where is the clinic?",
-         f"{ADDRESS}. It is open every day from 10:00 to 19:00. Message us on WhatsApp for directions."),
+         f"{ADDRESS}. The clinic was previously at {OLD_ADDRESS}, and has moved to this address. It is open every day from 10:00 to 19:00. Message us on WhatsApp for directions."),
     ]
     faq_html = "".join(f'<details class="reveal"{" open" if i == 0 else ""}><summary>{esc(q)}<i></i></summary><p>{esc(a)}</p></details>'
                        for i, (q, a) in enumerate(faq))
@@ -383,7 +387,7 @@ def main(b):
       <span class="eyebrow reveal"><svg><use href="#spark"/></svg> About the clinic</span>
       <h2 class="h2 reveal">A calm space, <em>medical precision</em><br/>and an artist's eye</h2>
       <p class="reveal">Dr. Tohideh Jahandideh's clinic on Andarzgoo Boulevard in north Tehran is bright and quiet, with up-to-date equipment and a professional team. Our belief is simple: the best result is one that looks <b>natural</b> and gives you back your confidence.</p>
-      <p class="about__cred reveal">Dr. Tohideh Jahandideh · Medical Council of Iran (IRIMC) No. <b>157512</b></p>
+      <p class="about__cred reveal">Dr. Tohideh Jahandideh, Doctor of Medicine (general practitioner) working in aesthetic medicine · Medical Council of Iran (IRIMC) No. <b>157512</b></p>
       <ul class="pillars">
         <li class="reveal"><span class="pillars__n">01</span><div><h3>Original materials</h3><p>Reputable, licensed brands, opened in front of you, with full hygiene standards.</p></div></li>
         <li class="reveal"><span class="pillars__n">02</span><div><h3>Designed for your face</h3><p>Every treatment is planned after a consultation and a careful look at your proportions.</p></div></li>
