@@ -937,3 +937,12 @@ svg { width: 1em; height: 1em; }
 .prose .acc--prose { margin: 14px 0 8px; gap: 10px; }
 .prose .acc--prose summary { padding: 16px 20px; font-size: 1rem; }
 .prose .acc--prose details p { padding: 0 20px 18px; margin: 0; }
+
+/* Language switch in the header */
+.nav__lang {
+  display: inline-grid; place-items: center; min-width: 40px; height: 36px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid rgba(142, 63, 126, .25); color: var(--plum); font: 600 .82rem/1 var(--fa); letter-spacing: .04em;
+  margin-inline: 6px; transition: background .3s, color .3s;
+}
+.nav__lang:hover { background: var(--plum); color: #fff; }
+.nav__lang[lang="fa"] { font-size: .95rem; }

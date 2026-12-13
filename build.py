@@ -11,8 +11,11 @@ Static page builder for the clinic site. No dependencies; run:  python3 build.py
 import html
 import math
 import re
+import sys
 from datetime import date
 from pathlib import Path
+
+import build_en
 
 ROOT = Path(__file__).parent
 SITE = "https://jahandideh.beauty"
@@ -161,17 +164,18 @@ FAB = between(INDEX, '<a href="https://wa.me/989304990600" target="_blank" rel="
 def asset_version():
     import hashlib
     h = hashlib.sha1()
-    for f in ("styles.css", "assets/theme-v2.css", "main.js", "assets/fonts/fonts.css"):
+    for f in ("styles.css", "assets/theme-v2.css", "assets/en.css", "main.js", "assets/fonts/fonts.css"):
         h.update((ROOT / f).read_bytes())
     return h.hexdigest()[:8]
 
 
 VER = asset_version()
+ALT = build_en.alternates()  # {persian path: english path}
 
 
 def stamp(html_text):
     """Append ?v=<hash> to our CSS/JS links so browsers never serve a stale copy."""
-    html_text = re.sub(r'(href|src)="(/?)(styles\.css|main\.js|assets/theme-v2\.css|assets/fonts/fonts\.css)(\?v=[0-9a-f]+)?"',
+    html_text = re.sub(r'(href|src)="(/?)(styles\.css|main\.js|assets/theme-v2\.css|assets/en\.css|assets/fonts/fonts\.css)(\?v=[0-9a-f]+)?"',
                        lambda m: f'{m.group(1)}="{m.group(2)}{m.group(3)}?v={VER}"', html_text)
     return add_dims(html_text)
 
@@ -205,6 +209,12 @@ def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt
     og_w, og_h = image_size(ROOT / og.lstrip("/")) if og.endswith((".png", ".webp")) else (OG_W, OG_H)
     head_meta = ('  <meta name="robots" content="noindex, follow" />' if noindex
                  else f'  <link rel="canonical" href="{url}" />')
+    en = ALT.get(path)
+    if en and not noindex:
+        head_meta += (f'\n  <link rel="alternate" hreflang="fa" href="{url}" />'
+                      f'\n  <link rel="alternate" hreflang="en" href="{SITE}{en}" />'
+                      f'\n  <link rel="alternate" hreflang="x-default" href="{url}" />'
+                      '\n  <meta property="og:locale:alternate" content="en_US" />')
     article_meta = (f'\n  <meta property="article:published_time" content="{published}" />'
                     f'\n  <meta property="article:author" content="{SITE}/#about" />') if published else ""
     pre = f' data-preselect="{esc(preselect)}"' if preselect else ""
@@ -243,7 +253,7 @@ def page(*, title, desc, path, body, active="", og="/assets/og/home.jpg", og_alt
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 {localize_anchors(OFFERBAR)}
 {TOPBAR}
-{header_for(active)}
+{header_for(active).replace('href="/en/" class="nav__lang"', f'href="{en or "/en/"}" class="nav__lang"')}
 <main id="top">
 {body}
 {CONTACT}
@@ -750,18 +760,32 @@ def refresh_home():
     (ROOT / "index.html").write_text(INDEX, encoding="utf-8")
 
 
-def build_sitemap():
+def build_sitemap(en_services, en_posts):
     today = date.today().isoformat()
     urls = [("/", today, "1.0"), ("/services/", today, "0.9"), ("/blog/", today, "0.8")]
     urls += [(f"/services/{s['slug']}/", today, "0.8") for s in services]
     urls += [(f"/blog/{p['slug']}/", p.get("updated", p["date"]), "0.6") for p in posts]
-    body = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>\n" for u, d, pr in urls)
+    urls += [("/en/", today, "0.9"), ("/en/services/", today, "0.8"), ("/en/blog/", today, "0.7")]
+    urls += [(f"/en/services/{s['slug']}/", today, "0.7") for s in en_services]
+    urls += [(f"/en/blog/{p['slug']}/", p.get("updated", p["date"]), "0.6") for p in en_posts]
+    fa_of = {v: k for k, v in ALT.items()}
+
+    def links(u):
+        """hreflang alternates, listed on both language versions of a page."""
+        fa_u, en_u = (u, ALT.get(u)) if u in ALT else (fa_of.get(u), u if u in fa_of else None)
+        if not (fa_u and en_u):
+            return ""
+        return (f'<xhtml:link rel="alternate" hreflang="fa" href="{SITE}{fa_u}"/>'
+                f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}{en_u}"/>'
+                f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{fa_u}"/>')
+    body = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority>{links(u)}</url>\n" for u, d, pr in urls)
     (ROOT / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n",
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + body + "</urlset>\n",
         encoding="utf-8")
 
 
-def build_llms():
+def build_llms(en_services, en_posts):
     """llms.txt — a plain-language summary for AI assistants (ChatGPT, Claude, Perplexity …)."""
     lines = [
         "# کلینیک زیبایی دکتر توحیده جهاندیده (Dr. Tohideh Jahandideh Skin & Beauty Clinic)",
@@ -787,6 +811,11 @@ def build_llms():
     lines += [f"- [{s['title']}]({SITE}/services/{s['slug']}/): {s['short']}" for s in services]
     lines += ["", "## مقالات (Articles)"]
     lines += [f"- [{p['title']}]({SITE}/blog/{p['slug']}/): {p['excerpt']}" for p in posts]
+    lines += ["", "## English pages",
+              f"- [Home (English)]({SITE}/en/): Dr. Tohideh Jahandideh's aesthetic clinic in Tehran, IRIMC No. 157512; "
+              "booking on WhatsApp +98 930 499 0600 (messages in English are welcome); open every day 10:00–19:00."]
+    lines += [f"- [{s['title']}]({SITE}/en/services/{s['slug']}/): {s['short']}" for s in en_services]
+    lines += [f"- [{p['title']}]({SITE}/en/blog/{p['slug']}/): {p['excerpt']}" for p in en_posts]
     lines += ["", "## Optional", f"- [سؤالات متداول]({SITE}/#faq)", f"- [رزرو نوبت]({SITE}/#contact)", ""]
     (ROOT / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
 
@@ -801,6 +830,8 @@ if __name__ == "__main__":
     for i, p in enumerate(posts):
         build_post(p, i)
     build_404()
-    build_sitemap()
-    build_llms()
-    print(f"built: services index + {len(services)} services, blog index + {len(posts)} posts, sitemap")
+    en_services, en_posts = build_en.main(sys.modules[__name__])
+    build_sitemap(en_services, en_posts)
+    build_llms(en_services, en_posts)
+    print(f"built: services index + {len(services)} services, blog index + {len(posts)} posts, "
+          f"English: home + {len(en_services)} services + {len(en_posts)} posts, sitemap")

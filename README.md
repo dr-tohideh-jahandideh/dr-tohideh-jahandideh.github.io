@@ -38,6 +38,7 @@ A handcrafted static site, in Persian and right-to-left, with no framework: plai
 - **Lip gallery:** an endlessly scrolling strip of the doctor's signature work.
 - **Services:** a page for each of the 8 treatments, with real results, a before/after slider and related articles.
 - **Beauty journal (blog):** articles adapted from the doctor's own Instagram posts, with Persian (Jalali) dates, a table of contents and a reading-progress bar.
+- **English version (`/en/`):** a left-to-right English home page, the 8 treatments and an English journal, built by `build_en.py` from `content/en/`. Pages that exist in both languages link to each other with hreflang and a language switch in the header (EN / فا). An English post names its Persian counterpart with `fa: <slug>`.
 - **Booking:** the form opens a WhatsApp chat with the visitor's details already filled in.
 - **Responsive and accessible:** works from phones to wide screens and respects reduced-motion settings.
 

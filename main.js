@@ -1,7 +1,8 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const EN = document.documentElement.lang === 'en';
+  const fa = n => EN ? String(n) : String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Time-limited offers (e.g. Yalda) carry data-until; remove them once that moment has passed
@@ -220,17 +221,23 @@
     $$('.field', form).forEach(f => f.classList.remove('is-error'));
     if (!name) form.name.parentElement.classList.add('is-error');
     if (!/^[0-9۰-۹+\s-]{8,}$/.test(phone)) form.phone.parentElement.classList.add('is-error');
-    if ($('.is-error', form)) { note.textContent = 'لطفاً نام و شمارهٔ تماس معتبر وارد کنید.'; return; }
-    const text = [
+    if ($('.is-error', form)) { note.textContent = EN ? 'Please enter your name and a valid phone number.' : 'لطفاً نام و شمارهٔ تماس معتبر وارد کنید.'; return; }
+    const text = (EN ? [
+      'Hello 🌸 (sent from the English website)',
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Service: ${form.service.value}`,
+      form.message.value.trim() && `Message: ${form.message.value.trim()}`
+    ] : [
       'سلام، وقت بخیر 🌸',
       `نام: ${name}`,
       `شماره تماس: ${phone}`,
       `خدمت مورد نظر: ${form.service.value}`,
       form.message.value.trim() && `پیام: ${form.message.value.trim()}`
-    ].filter(Boolean).join('\n');
+    ]).filter(Boolean).join('\n');
     track('generate_lead', { service: form.service.value });
     window.open(`https://wa.me/989304990600?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    note.textContent = 'در حال انتقال به واتساپ… ممنون از اعتماد شما 💜';
+    note.textContent = EN ? 'Opening WhatsApp… thank you for your trust 💜' : 'در حال انتقال به واتساپ… ممنون از اعتماد شما 💜';
     form.reset();
   });
 })();
